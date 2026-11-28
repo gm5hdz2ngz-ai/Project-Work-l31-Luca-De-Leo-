@@ -1,0 +1,23 @@
+PROVENIENZA E RIUSO
+
+Origine del progetto
+V.E.N.A. è la piattaforma personale di IA a cui lavoravo già da circa due anni. Per il Project Work ho adattato alcuni componenti di una versione precedente al caso aziendale delle prenotazioni. Le librerie open source e i modelli restano opere dei rispettivi autori.
+
+Archivi originali
+vena_orchestrator.zip; vena_webapp.zip; vena_inference.zip; vena_embeddings.zip.
+Le impronte sono registrate in originali.sha256.json. Gli archivi e la bozza 01 non sono stati modificati. Non sono stati copiati .env, token, backup, node_modules, script di gestione delle GPU o configurazioni della produzione.
+
+Corrispondenze verificabili
+1. vena_webapp/src/api/client.ts -> apps/web/src/api/client.ts: riuso e adattamento di ApiError, parsing del corpo e apiRequest. Rimosso il parametro di autenticazione non usato dal dimostratore locale; aggiunte spiegazioni.
+2. vena_webapp/src/features/chat/chatApi.ts -> apps/web/src/api/sse.ts: adattamento della lettura incrementale tramite reader e TextDecoder e della separazione degli eventi data. Corrette le terminazioni CRLF frammentate e rilevata la fine anomala dello stream.
+3. vena_webapp/src/styles/app.css -> apps/web/src/styles.css: riuso della palette, del fondo e della tipografia. Il layout del prototipo è nuovo e limitato alla chat.
+4. vena_webapp/src/assets/brand/vena-helmet.png -> apps/web/src/assets/vena-helmet.png: asset copiato senza modifiche. La provenienza/licenza originaria dell'immagine va confermata dall'autore prima della pubblicazione.
+5. vena_orchestrator/app/models/{conversation,message,generation}.py -> apps/api/vena_pw/models.py: adattamento delle entità, degli identificativi, dei ruoli, dei contenuti e dei campi consumo/stato. Tipi PostgreSQL sostituiti con tipi portabili; aggiunti relazione generazione-messaggio e registro eventi.
+6. vena_inference/manager/main.py, _build_openai_compatible_payload e _proxy_openai_compatible_stream -> apps/api/vena_pw/providers.py: adattamento della costruzione della richiesta e dell'interpretazione di choices/delta.content/finish_reason; aggiunti consumi, errori controllati e contratto sostituibile.
+7. vena_webapp/src/main.tsx -> apps/web/src/main.tsx: bootstrap React conservato e semplificato.
+
+Nuovi componenti del Project Work
+Configurazione dei provider, catalogo e prenotazioni SQLite, server e client MCP ufficiali, harness con validazione e conferme, registro RunEvent, API e UI adattate, installazione nativa e Docker, test isolati e documentazione. Il dettaglio dei contratti è in TOOLS_MCP.md; prove e figure sono in evidenze e diagrammi.
+
+Componenti non trasferiti nel prototipo
+OpenHands, gestione workspace, patch automatiche, GPU manager, download modelli, account della piattaforma privata, RAG ed embeddings. Gli archivi analizzati non fanno parte della consegna; nessuna funzionalità della VENA in produzione è stata rimossa. Il servizio embeddings non è necessario ai quattro tool di catalogo/prenotazione previsti. Non è stato importato codice dalla versione attuale in produzione; gli strumenti già installati sono stati riutilizzati soltanto per compilare e collaudare.

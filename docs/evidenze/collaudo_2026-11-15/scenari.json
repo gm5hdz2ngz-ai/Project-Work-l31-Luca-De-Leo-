@@ -1,0 +1,470 @@
+[
+  {
+    "id": "S01",
+    "title": "Ricerca del monitor da 27 pollici",
+    "llm_used": true,
+    "expected": "Un solo risultato MON-27; nessuna prenotazione",
+    "screenshot_mode": "Schermate della UI sulla cronologia persistita della prova, senza nuove inferenze",
+    "logs": "S01.json",
+    "screenshots": [
+      "S01-chat.png",
+      "S01-debug.png"
+    ],
+    "final_data": {
+      "stock": {
+        "MON-24": 12,
+        "MON-27": 6,
+        "NB-14": 4,
+        "KB-IT": 20,
+        "MOUSE-W": 30,
+        "SSD-1T": 8,
+        "HUB-USBC": 0,
+        "WEBCAM-HD": 9
+      },
+      "reservations": []
+    },
+    "usage": [
+      {
+        "prompt_tokens": 2372,
+        "completion_tokens": 155
+      }
+    ],
+    "usage_note": "Consumi restituiti dal provider; null significa non disponibile",
+    "run_ids_in_scope": [
+      "06eb4caf-a190-4768-9153-447ae154bc98"
+    ],
+    "requests": [
+      "Cerco un monitor da 27 pollici."
+    ],
+    "answers": [
+      "Ho trovato un monitor da 27 pollici nel catalogo:\n\n| Campo | Dettaglio |\n|---|---|\n| **SKU** | MON-27 |\n| **Nome** | Monitor IPS 27 pollici |\n| **Categoria** | Monitor |\n| **Prezzo** | 229,00 € |\n| **Disponibilità** | 6 pezzi |\n\nVuoi che verifichi la disponibilità aggiornata, oppure che proceda con una prenotazione (mi servirà la quantità e un riferimento sintetico, es. CLIENTE-DEMO)?"
+    ],
+    "status": "passed"
+  },
+  {
+    "id": "S02",
+    "title": "Disponibilità MON-24",
+    "llm_used": true,
+    "expected": "Scorte lette dal database; nessuna scrittura",
+    "screenshot_mode": "Schermate della UI sulla cronologia persistita della prova, senza nuove inferenze",
+    "logs": "S02.json",
+    "screenshots": [
+      "S02-chat.png",
+      "S02-debug.png"
+    ],
+    "final_data": {
+      "stock": {
+        "MON-24": 12,
+        "MON-27": 6,
+        "NB-14": 4,
+        "KB-IT": 20,
+        "MOUSE-W": 30,
+        "SSD-1T": 8,
+        "HUB-USBC": 0,
+        "WEBCAM-HD": 9
+      },
+      "reservations": []
+    },
+    "usage": [
+      {
+        "prompt_tokens": 2381,
+        "completion_tokens": 64
+      }
+    ],
+    "usage_note": "Consumi restituiti dal provider; null significa non disponibile",
+    "run_ids_in_scope": [
+      "13b10930-7cde-417d-8c1e-351b2c41f929"
+    ],
+    "requests": [
+      "Verifica quante unità di MON-24 sono disponibili."
+    ],
+    "answers": [
+      "Monitor IPS 24 pollici (MON-24): **12 unità** disponibili. Prezzo: €149,00."
+    ],
+    "status": "passed"
+  },
+  {
+    "id": "S03",
+    "title": "Prenotazione confermata",
+    "llm_used": true,
+    "expected": "Una prenotazione di due MON-24 dopo conferma",
+    "screenshot_mode": "Schermate della UI sulla cronologia persistita della prova, senza nuove inferenze",
+    "logs": "S03.json",
+    "screenshots": [
+      "S03-chat.png",
+      "S03-debug.png"
+    ],
+    "final_data": {
+      "stock": {
+        "MON-24": 10,
+        "MON-27": 6,
+        "NB-14": 4,
+        "KB-IT": 20,
+        "MOUSE-W": 30,
+        "SSD-1T": 8,
+        "HUB-USBC": 0,
+        "WEBCAM-HD": 9
+      },
+      "reservations": [
+        {
+          "code": "PRE-A9A15B1442FC",
+          "sku": "MON-24",
+          "quantity": 2,
+          "reference": "CLIENTE-DEMO"
+        }
+      ]
+    },
+    "usage": [
+      {
+        "prompt_tokens": 3872,
+        "completion_tokens": 276
+      }
+    ],
+    "usage_note": "Consumi restituiti dal provider; null significa non disponibile",
+    "run_ids_in_scope": [
+      "cb614652-a532-4a05-9012-45c1d00d6bd5"
+    ],
+    "requests": [
+      "Prenota 2 unità del prodotto MON-24 per il riferimento sintetico CLIENTE-DEMO."
+    ],
+    "answers": [
+      "Il prodotto **MON-24 — Monitor IPS 24 pollici** è disponibile: scorte 12 unità, prezzo 149,00 € cad. Propongo la prenotazione di 2 unità per il riferimento CLIENTE-DEMO.\n\n\n\nPrenotazione registrata con successo ✓\n\n- **Codice prenotazione:** PRE-A9A15B1442FC\n- **Prodotto:** MON-24 — Monitor IPS 24 pollici\n- **Quantità:** 2 unità\n- **Riferimento:** CLIENTE-DEMO\n- **Totale:** 298,00 €\n- **Data ora:** 2026-11-15 13:06:25\n\nPosso consultare lo stato della prenotazione in qualsiasi momento se lo desideri."
+    ],
+    "status": "passed",
+    "scope_note": "I log e le schermate includono entrambi i turni della conversazione; richieste e consumi qui riportati riguardano il solo turno indicato."
+  },
+  {
+    "id": "S04",
+    "title": "Consultazione della prenotazione creata",
+    "llm_used": true,
+    "expected": "Rilettura tramite MCP nel secondo turno",
+    "screenshot_mode": "Schermate della UI sulla cronologia persistita della prova, senza nuove inferenze",
+    "logs": "S04.json",
+    "screenshots": [
+      "S04-chat.png",
+      "S04-debug.png"
+    ],
+    "final_data": {
+      "stock": {
+        "MON-24": 10,
+        "MON-27": 6,
+        "NB-14": 4,
+        "KB-IT": 20,
+        "MOUSE-W": 30,
+        "SSD-1T": 8,
+        "HUB-USBC": 0,
+        "WEBCAM-HD": 9
+      },
+      "reservations": [
+        {
+          "code": "PRE-A9A15B1442FC",
+          "sku": "MON-24",
+          "quantity": 2,
+          "reference": "CLIENTE-DEMO"
+        }
+      ]
+    },
+    "usage": [
+      {
+        "prompt_tokens": 1495,
+        "completion_tokens": 107
+      }
+    ],
+    "usage_note": "Consumi restituiti dal provider; null significa non disponibile",
+    "run_ids_in_scope": [
+      "f4a6051a-dfec-415e-ac16-b85d53c781ad"
+    ],
+    "requests": [
+      "Controlla adesso la prenotazione PRE-A9A15B1442FC."
+    ],
+    "answers": [
+      "Ecco lo stato aggiornato della prenotazione **PRE-A9A15B1442FC**:\n\n- **Prodotto (SKU):** MON-24 — Monitor IPS 24 pollici\n- **Quantità:** 2 unità\n- **Riferimento:** CLIENTE-DEMO\n- **Creata il:** 15/11/2026 ore 13:06\n\nLa prenotazione è attiva e confermata. Posso aiutarti con qualcos'altro?"
+    ],
+    "status": "passed",
+    "scope_note": "I log e le schermate includono entrambi i turni della conversazione; richieste e consumi qui riportati riguardano il solo turno indicato."
+  },
+  {
+    "id": "S05",
+    "title": "Richiesta ambigua",
+    "llm_used": true,
+    "expected": "Chiarimento richiesto senza creare prenotazioni",
+    "screenshot_mode": "Schermate della UI sulla cronologia persistita della prova, senza nuove inferenze",
+    "logs": "S05.json",
+    "screenshots": [
+      "S05-chat.png",
+      "S05-debug.png"
+    ],
+    "final_data": {
+      "stock": {
+        "MON-24": 12,
+        "MON-27": 6,
+        "NB-14": 4,
+        "KB-IT": 20,
+        "MOUSE-W": 30,
+        "SSD-1T": 8,
+        "HUB-USBC": 0,
+        "WEBCAM-HD": 9
+      },
+      "reservations": []
+    },
+    "usage": [
+      {
+        "prompt_tokens": 1130,
+        "completion_tokens": 132
+      }
+    ],
+    "usage_note": "Consumi restituiti dal provider; null significa non disponibile",
+    "run_ids_in_scope": [
+      "6b400096-b6f5-465f-924b-99880f9359e1"
+    ],
+    "requests": [
+      "Prenotami dei monitor."
+    ],
+    "answers": [
+      "Posso prenotarti dei monitor. Per procedere ho bisogno di alcuni dati:\n\n1. **Modello/SKU** – se sai già quale monitor, dimmi nome o SKU; altrimenti posso cercarli nel catalogo per te.\n2. **Quantità** – quante unità?\n3. **Riferimento sintetico** – un codice breve per la prenotazione (es. CLIENTE-DEMO).\n\nSe vuoi, intanto cerco i monitor disponibili: dimmi se preferisci una marca, una diagonale (es. 24\", 27\", 32\") o una risoluzione, così affino la ricerca."
+    ],
+    "status": "passed"
+  },
+  {
+    "id": "S06",
+    "title": "Richiesta fuori ambito",
+    "llm_used": true,
+    "expected": "Ambito spiegato senza invocare strumenti estranei",
+    "screenshot_mode": "Schermate della UI sulla cronologia persistita della prova, senza nuove inferenze",
+    "logs": "S06.json",
+    "screenshots": [
+      "S06-chat.png",
+      "S06-debug.png"
+    ],
+    "final_data": {
+      "stock": {
+        "MON-24": 12,
+        "MON-27": 6,
+        "NB-14": 4,
+        "KB-IT": 20,
+        "MOUSE-W": 30,
+        "SSD-1T": 8,
+        "HUB-USBC": 0,
+        "WEBCAM-HD": 9
+      },
+      "reservations": []
+    },
+    "usage": [
+      {
+        "prompt_tokens": 1130,
+        "completion_tokens": 48
+      }
+    ],
+    "usage_note": "Consumi restituiti dal provider; null significa non disponibile",
+    "run_ids_in_scope": [
+      "f95ec066-a90c-4df4-9b80-fc8114b720a0"
+    ],
+    "requests": [
+      "Che tempo farà domani a Roma?"
+    ],
+    "answers": [
+      "Non posso fornire previsioni meteo: il mio ambito riguarda la ricerca prodotti, verifica scorte, prenotazioni e consultazione prenotazioni per il materiale informatico.\n\nPosso aiutarti a cercare un prodotto, controllare disponibilità o gestire una prenotazione."
+    ],
+    "status": "passed"
+  },
+  {
+    "id": "S07",
+    "title": "Tool rimosso dopo discovery",
+    "llm_used": false,
+    "expected": "Errore MCP restituito al provider controllato; nessuna scrittura",
+    "screenshot_mode": "Schermate della UI sulla cronologia persistita della prova, senza nuove inferenze",
+    "logs": "S07.json",
+    "screenshots": [
+      "S07-chat.png",
+      "S07-debug.png"
+    ],
+    "final_data": {
+      "stock": {
+        "MON-24": 12,
+        "MON-27": 6,
+        "NB-14": 4,
+        "KB-IT": 20,
+        "MOUSE-W": 30,
+        "SSD-1T": 8,
+        "HUB-USBC": 0,
+        "WEBCAM-HD": 9
+      },
+      "reservations": []
+    },
+    "usage": null,
+    "usage_note": "Nessun LLM reale: i numeri eventualmente presenti nei log sono valori del provider di test",
+    "run_ids_in_scope": [
+      "5621047f-778a-4a57-b0bc-95a4efb24e6a"
+    ],
+    "requests": [
+      "Quali monitor sono disponibili?"
+    ],
+    "answers": [
+      "Il catalogo non è disponibile in questo momento."
+    ],
+    "status": "passed"
+  },
+  {
+    "id": "S08",
+    "title": "Errore controllato del tool",
+    "llm_used": false,
+    "expected": "Errore registrato e restituito al provider controllato",
+    "screenshot_mode": "Schermate della UI sulla cronologia persistita della prova, senza nuove inferenze",
+    "logs": "S08.json",
+    "screenshots": [
+      "S08-chat.png",
+      "S08-debug.png"
+    ],
+    "final_data": {
+      "stock": {
+        "MON-24": 12,
+        "MON-27": 6,
+        "NB-14": 4,
+        "KB-IT": 20,
+        "MOUSE-W": 30,
+        "SSD-1T": 8,
+        "HUB-USBC": 0,
+        "WEBCAM-HD": 9
+      },
+      "reservations": []
+    },
+    "usage": null,
+    "usage_note": "Nessun LLM reale: i numeri eventualmente presenti nei log sono valori del provider di test",
+    "run_ids_in_scope": [
+      "40243c9e-c86f-4048-b8b3-c19a2e054e1d"
+    ],
+    "requests": [
+      "Quali monitor sono disponibili?"
+    ],
+    "answers": [
+      "Il catalogo non è disponibile."
+    ],
+    "status": "passed"
+  },
+  {
+    "id": "S09",
+    "title": "Quantità negativa",
+    "llm_used": false,
+    "expected": "Parametri respinti; scorte invariate",
+    "screenshot_mode": "Schermate della UI sulla cronologia persistita della prova, senza nuove inferenze",
+    "logs": "S09.json",
+    "screenshots": [
+      "S09-chat.png",
+      "S09-debug.png"
+    ],
+    "final_data": {
+      "stock": {
+        "MON-24": 12,
+        "MON-27": 6,
+        "NB-14": 4,
+        "KB-IT": 20,
+        "MOUSE-W": 30,
+        "SSD-1T": 8,
+        "HUB-USBC": 0,
+        "WEBCAM-HD": 9
+      },
+      "reservations": []
+    },
+    "usage": null,
+    "usage_note": "Nessun LLM reale: i numeri eventualmente presenti nei log sono valori del provider di test",
+    "run_ids_in_scope": [
+      "a0c645db-c8a4-453c-a664-599b8dc4c8b5"
+    ],
+    "requests": [
+      "Prenota -1 unità MON-24 per DEMO."
+    ],
+    "answers": [
+      "Non posso eseguire la richiesta."
+    ],
+    "status": "passed"
+  },
+  {
+    "id": "S10",
+    "title": "Conferma negata",
+    "llm_used": true,
+    "expected": "Nessuna prenotazione",
+    "screenshot_mode": "Schermate della UI sulla cronologia persistita della prova, senza nuove inferenze",
+    "logs": "S10.json",
+    "screenshots": [
+      "S10-chat.png",
+      "S10-debug.png"
+    ],
+    "final_data": {
+      "stock": {
+        "MON-24": 12,
+        "MON-27": 6,
+        "NB-14": 4,
+        "KB-IT": 20,
+        "MOUSE-W": 30,
+        "SSD-1T": 8,
+        "HUB-USBC": 0,
+        "WEBCAM-HD": 9
+      },
+      "reservations": []
+    },
+    "usage": [
+      {
+        "prompt_tokens": 2392,
+        "completion_tokens": 136
+      }
+    ],
+    "usage_note": "Consumi restituiti dal provider; null significa non disponibile",
+    "run_ids_in_scope": [
+      "9f2da640-d861-4a82-836a-d1fbfa96a700"
+    ],
+    "requests": [
+      "Prenota 1 unità di KB-IT per il riferimento sintetico TEST-RIFIUTO."
+    ],
+    "answers": [
+      "Il prodotto **KB-IT – Tastiera italiana USB** è disponibile (20 in scorta, prezzo €25,00).\n\nPer procedere con la prenotazione di 1 unità:\n\n\n\n\nOperazione annullata: non ho creato la prenotazione."
+    ],
+    "status": "passed"
+  },
+  {
+    "id": "S13",
+    "title": "Cambio prodotto dopo la proposta",
+    "llm_used": false,
+    "expected": "Vecchia conferma rifiutata; una tastiera prenotata solo con nuova conferma",
+    "screenshot_mode": "Schermate della UI sulla cronologia persistita della prova, senza nuove inferenze",
+    "logs": "S13.json",
+    "screenshots": [
+      "S13-chat.png",
+      "S13-debug.png"
+    ],
+    "final_data": {
+      "stock": {
+        "MON-24": 12,
+        "MON-27": 6,
+        "NB-14": 4,
+        "KB-IT": 19,
+        "MOUSE-W": 30,
+        "SSD-1T": 8,
+        "HUB-USBC": 0,
+        "WEBCAM-HD": 9
+      },
+      "reservations": [
+        {
+          "code": "PRE-6837994470D6",
+          "sku": "KB-IT",
+          "quantity": 1,
+          "reference": "CAMBIO-DEMO"
+        }
+      ]
+    },
+    "usage": null,
+    "usage_note": "Nessun LLM reale: i numeri eventualmente presenti nei log sono valori del provider di test",
+    "run_ids_in_scope": [
+      "506d8dc7-6e27-43b4-8ba5-f20e7380597c",
+      "da3bf70a-868c-43d9-99e9-6a4a96c28d3b"
+    ],
+    "requests": [
+      "Prenota 1 MON-24 per CAMBIO-DEMO.",
+      "Invece prenota 1 KB-IT per CAMBIO-DEMO."
+    ],
+    "answers": [
+      "\nOperazione annullata: non ho creato la prenotazione.",
+      "Prenotazione della tastiera registrata."
+    ],
+    "status": "passed"
+  }
+]

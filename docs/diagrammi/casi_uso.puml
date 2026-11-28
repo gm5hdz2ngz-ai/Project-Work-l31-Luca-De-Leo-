@@ -1,0 +1,43 @@
+@startuml
+!pragma layout smetana
+skinparam dpi 160
+skinparam shadowing false
+skinparam defaultFontName Liberation Sans
+skinparam defaultFontSize 13
+skinparam backgroundColor white
+left to right direction
+actor "Operatore della PMI" as Utente
+actor "Provider LLM configurato" as LLM
+rectangle "V.E.N.A. — Project Work" {
+  usecase "Richiedere assistenza\nin linguaggio naturale" as Chat
+  usecase "Cercare prodotti" as Cerca
+  usecase "Verificare disponibilità" as Scorte
+  usecase "Proporre prenotazione" as Proposta
+  usecase "Confermare o negare\ni parametri proposti" as Conferma
+  usecase "Registrare prenotazione\nconfermata" as Scrivi
+  usecase "Consultare prenotazione" as Leggi
+  usecase "Consultare ed esportare\neventi reali" as Log
+  usecase "Configurare provider" as Config
+  usecase "Eliminare conversazione" as Elimina
+}
+Utente --> Chat
+Utente --> Conferma
+Utente --> Log
+Utente --> Config
+Utente --> Elimina
+LLM --> Chat
+Cerca ..> Chat : <<extend>>
+Scorte ..> Chat : <<extend>>
+Proposta ..> Chat : <<extend>>
+Leggi ..> Chat : <<extend>>
+Proposta ..> Conferma : <<include>>
+Scrivi ..> Conferma : <<extend>>\n[approvazione esplicita]
+note bottom of Scrivi
+Il server MCP richiede una capacità temporanea
+vincolata ai parametri; la scrittura è transazionale.
+end note
+note bottom of Elimina
+Elimina chat e log, non prenotazioni aziendali.
+Blocca la cancellazione durante un'esecuzione attiva.
+end note
+@enduml

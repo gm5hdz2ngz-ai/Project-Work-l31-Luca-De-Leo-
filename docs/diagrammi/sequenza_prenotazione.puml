@@ -1,0 +1,58 @@
+@startuml
+skinparam dpi 160
+skinparam shadowing false
+skinparam defaultFontName Liberation Sans
+skinparam defaultFontSize 13
+skinparam backgroundColor white
+actor Operatore
+participant "Browser React" as UI
+participant "API FastAPI" as API
+participant Harness as H
+participant LLM
+participant "Client MCP" as C
+participant "Server MCP" as S
+database "SQLite chat" as DB
+database "SQLite aziendale" as AZ
+Operatore -> UI : Prenota 2 MON-24 per CLIENTE-DEMO
+UI -> API : POST /api/chat/stream
+API -> DB : avvio esecuzione e messaggio
+API -> H : run(contesto)
+H -> C : initialize + tools/list
+C -> S : discovery MCP
+S --> C : schemi dei quattro tool
+C --> H : contratti disponibili
+H -> LLM : messages + tools (stream)
+LLM --> H : tool_call crea_prenotazione(args)
+H -> H : valida nome e parametri
+H -> DB : checkpoint + waiting_confirmation
+H --> UI : SSE confirmation e done
+note over C,S : Sessione MCP chiusa durante l'attesa umana
+Operatore -> UI : Conferma i parametri mostrati
+UI -> API : POST /api/runs/{id}/confirmation
+API -> DB : consumo atomico dell'identità di conferma
+API -> H : ripresa dello stesso stato
+H -> C : riapertura sessione MCP
+alt Conferma negata
+  H -> DB : diniego e arresto controllato
+  H --> UI : operazione annullata, nessuna scrittura
+else Conferma approvata
+  H -> AZ : capacità temporanea vincolata agli argomenti
+  H -> C : call_tool + autorizzazione nei metadati
+  C -> S : MCP tools/call
+  S -> AZ : verifica capacità e scorte / BEGIN IMMEDIATE
+  alt Scorte sufficienti
+    S -> AZ : riduci stock + inserisci prenotazione / COMMIT
+    S --> C : risultato strutturato e codice
+  else Errore di dominio
+    S -> AZ : ROLLBACK
+    S --> C : ok=false, errore esplicito
+  end
+  C --> H : risultato
+  H -> DB : evento tool_result
+  H -> LLM : risultato associato al tool_call_id
+  LLM --> H : risposta finale in streaming + usage se disponibile
+  H -> DB : messaggio finale, stato e consumi
+  H --> UI : SSE done
+end
+note over H,DB : Timeout, limiti e disconnessioni producono stati espliciti.
+@enduml

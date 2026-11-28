@@ -1,0 +1,146 @@
+{
+  "prima": {
+    "test_status": "failed",
+    "events": [
+      {
+        "kind": "tool_validated",
+        "payload": {
+          "conversation_id": "cb0329ac-5b99-4193-8590-e11869dc814f",
+          "iteration": 1,
+          "tool": "cerca_prodotti",
+          "arguments": {
+            "query": "monitor 27 pollici"
+          },
+          "tool_call_id": "call_4cf266c4fba94f6abdba8251",
+          "initiator": "model"
+        }
+      },
+      {
+        "kind": "tool_result",
+        "payload": {
+          "conversation_id": "cb0329ac-5b99-4193-8590-e11869dc814f",
+          "iteration": 1,
+          "tool": "cerca_prodotti",
+          "result": {
+            "ok": true,
+            "data": [],
+            "error": null
+          },
+          "tool_call_id": "call_4cf266c4fba94f6abdba8251"
+        }
+      },
+      {
+        "kind": "tool_validated",
+        "payload": {
+          "conversation_id": "cb0329ac-5b99-4193-8590-e11869dc814f",
+          "iteration": 2,
+          "tool": "cerca_prodotti",
+          "arguments": {
+            "query": "monitor 27"
+          },
+          "tool_call_id": "call_f0fb6a05c88a4d5998d66c9d",
+          "initiator": "model"
+        }
+      },
+      {
+        "kind": "tool_result",
+        "payload": {
+          "conversation_id": "cb0329ac-5b99-4193-8590-e11869dc814f",
+          "iteration": 2,
+          "tool": "cerca_prodotti",
+          "result": {
+            "ok": true,
+            "data": [],
+            "error": null
+          },
+          "tool_call_id": "call_f0fb6a05c88a4d5998d66c9d"
+        }
+      },
+      {
+        "kind": "tool_validated",
+        "payload": {
+          "conversation_id": "cb0329ac-5b99-4193-8590-e11869dc814f",
+          "iteration": 3,
+          "tool": "cerca_prodotti",
+          "arguments": {
+            "query": "monitor"
+          },
+          "tool_call_id": "call_432b2b23171044939795414a",
+          "initiator": "model"
+        }
+      },
+      {
+        "kind": "tool_result",
+        "payload": {
+          "conversation_id": "cb0329ac-5b99-4193-8590-e11869dc814f",
+          "iteration": 3,
+          "tool": "cerca_prodotti",
+          "result": {
+            "ok": true,
+            "data": [
+              {
+                "sku": "MON-24",
+                "name": "Monitor IPS 24 pollici",
+                "category": "Monitor",
+                "price_cents": 14900,
+                "stock": 12
+              },
+              {
+                "sku": "MON-27",
+                "name": "Monitor IPS 27 pollici",
+                "category": "Monitor",
+                "price_cents": 22900,
+                "stock": 6
+              }
+            ],
+            "error": null
+          },
+          "tool_call_id": "call_432b2b23171044939795414a"
+        }
+      }
+    ],
+    "tool_calls": 3
+  },
+  "dopo": {
+    "test_status": "passed",
+    "events": [
+      {
+        "kind": "tool_validated",
+        "payload": {
+          "conversation_id": "14c9b68d-501d-4505-9bca-94b96bede9de",
+          "iteration": 1,
+          "tool": "cerca_prodotti",
+          "arguments": {
+            "query": "monitor 27 pollici"
+          },
+          "tool_call_id": "call_1365a28f7b1945adb0ecf0a6",
+          "initiator": "model"
+        }
+      },
+      {
+        "kind": "tool_result",
+        "payload": {
+          "conversation_id": "14c9b68d-501d-4505-9bca-94b96bede9de",
+          "iteration": 1,
+          "tool": "cerca_prodotti",
+          "result": {
+            "ok": true,
+            "data": [
+              {
+                "sku": "MON-27",
+                "name": "Monitor IPS 27 pollici",
+                "category": "Monitor",
+                "price_cents": 22900,
+                "stock": 6
+              }
+            ],
+            "error": null
+          },
+          "tool_call_id": "call_1365a28f7b1945adb0ecf0a6"
+        }
+      }
+    ],
+    "tool_calls": 1
+  },
+  "nota": "Prima la risposta finale individuava comunque il prodotto, ma servivano tre ricerche. Dopo la correzione basta una chiamata. Questa osservazione non è un benchmark di velocità del modello."
+}

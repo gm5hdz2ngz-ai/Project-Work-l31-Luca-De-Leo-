@@ -1,0 +1,17 @@
+{
+  "scenario": "ultima_unita",
+  "llm_used": false,
+  "initial_stock": 1,
+  "results": [
+    {
+      "ok": false,
+      "error": "Prodotto non disponibile nella quantità richiesta; nessuna prenotazione creata."
+    },
+    {
+      "ok": true,
+      "code": "PRE-5061A8B87BEB"
+    }
+  ],
+  "final_stock": 0,
+  "reservations": 1
+}

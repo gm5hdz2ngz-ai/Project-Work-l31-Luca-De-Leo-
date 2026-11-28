@@ -1,0 +1,91 @@
+@startuml
+!pragma layout smetana
+skinparam dpi 160
+skinparam shadowing false
+skinparam defaultFontName Liberation Sans
+skinparam defaultFontSize 13
+skinparam backgroundColor white
+skinparam classAttributeIconSize 0
+class "FastAPI / create_app" as API {
+  chat()
+  confirm()
+  delete_conversation()
+  export_conversation()
+}
+class Harness {
+  config
+  store
+  provider
+  run(run_id, state)
+  validate(call, catalog)
+  feedback(state, call, result)
+}
+interface "Provider (contratto)" as Provider {
+  stream(messages, max_tokens, tools)
+}
+class CompatibleProvider {
+  profile
+  client
+  stream(messages, max_tokens, tools)
+}
+class Profile {
+  name
+  base_url
+  model
+  api_key
+  validate()
+}
+class Profiles {
+  public()
+  save(name, values)
+}
+class Store {
+  start()
+  finish()
+  suspend()
+  claim()
+  log()
+  events()
+  runs()
+  delete_conversation()
+  export_conversation()
+}
+class "SDK MCP / ClientSession" as ClientSession {
+  initialize()
+  list_tools()
+  call_tool()
+}
+class "Server MCP / FastMCP" as Server {
+  cerca_prodotti()
+  verifica_disponibilita()
+  crea_prenotazione()
+  consulta_prenotazione()
+}
+class Business {
+  search(query)
+  availability(sku)
+  authorize(arguments)
+  reserve(arguments, authorization)
+  reservation(code)
+}
+API --> Harness : esegue
+API --> Store : chat, stati, log
+API --> Profiles : configurazione locale
+Profiles o-- Profile
+Harness --> Provider
+CompatibleProvider ..|> Provider : contratto strutturale
+CompatibleProvider --> Profile
+Harness --> Store : checkpoint ed eventi
+Harness --> ClientSession : client MCP
+ClientSession --> Server : protocollo MCP / stdio
+Server --> Business : dati aziendali
+Harness --> Business : emette capacità dopo conferma
+note bottom of Server
+Le quattro operazioni sono funzioni registrate da create_server,
+non metodi definiti nel codice della libreria FastMCP.
+end note
+note bottom of Provider
+Contratto strutturale: il progetto non definisce
+una classe Python astratta Provider.
+end note
+@enduml
