@@ -1,0 +1,2 @@
+# Ambiente applicativo riproducibile, incluso il progetto locale.
+-r requirements.lock

@@ -1,0 +1,121 @@
+# V.E.N.A. — VIRTUAL ENGAGEMENT NEURAL ASSISTANT
+
+Questa versione di V.E.N.A. è dedicata al Project Work L-31 (PW 26). Riprende alcuni componenti della piattaforma personale e li usa per gestire il catalogo e le prenotazioni di un negozio di informatica.
+
+L'app usa un server MCP con quattro strumenti e un ciclo agentico che collega il modello al database. I dati sono dimostrativi e ogni prenotazione richiede una conferma prima di essere salvata.
+
+## Installazione e avvio
+
+Estrai lo ZIP e apri un terminale nella cartella `vena-pegaso`. Se hai già Docker, puoi partire dal primo metodo. Altrimenti usa gli script per Windows o Linux. Non devi creare il database a mano.
+
+### Con Docker, su Windows o Linux
+
+Su Windows serve Docker Desktop avviato e impostato per i container Linux. Su Linux servono Docker Engine e Compose. La versione di Compose deve essere almeno 2.24.
+
+```bash
+docker compose up -d --build
+```
+
+La prima volta il download e la compilazione possono richiedere qualche minuto. Quando termina, apri **http://localhost:8018**.
+
+Per fermare l'app usa `docker compose stop`, per riaprirla `docker compose start`. Dopo aver aggiornato i sorgenti, ripeti il comando con `--build`. Per vedere eventuali errori: `docker compose logs --tail=100 app`.
+
+I dati restano nel volume Docker. Non usare `docker compose down -v` se vuoi conservarli. L'app riparte con Docker al riavvio del computer, a meno che tu non l'abbia fermata con `stop`.
+
+### Su Windows, senza Docker
+
+Installa Python 3.11 o superiore e Node.js 22 LTS con npm. Poi:
+
+1. Apri `installa_windows.cmd` e aspetta che finisca.
+2. Apri `avvia_windows.cmd`.
+3. Vai su **http://localhost:8016**.
+
+Lascia aperta la finestra del server. Le volte successive basta `avvia_windows.cmd`; per fermarlo premi **Ctrl+C**.
+
+### Su Linux, senza Docker
+
+Servono Python 3.11 o superiore, il modulo `venv` e Node.js 22 LTS con npm.
+
+```bash
+python3 scripts/install.py
+python3 scripts/run.py
+```
+
+Apri **http://localhost:8016**. Per gli avvii successivi basta il secondo comando; per fermare il server premi **Ctrl+C**. L'installazione prepara le dipendenze nella cartella del progetto: non serve copiarle da un altro computer.
+
+## Scelta del modello
+
+Il modello non è incluso. Dall'app apri **Configura**, scegli il profilo e inserisci l'indirizzo del servizio e il nome del modello. Aggiungi una chiave API solo se il servizio la richiede. Salva e premi **Verifica collegamento salvato**.
+
+Puoi usare:
+
+- **Ollama sul tuo computer.** Installa [Ollama](https://ollama.com/download), avvialo ed esegui `ollama pull qwen3:4b`. Nel profilo Locale indica `qwen3:4b` e l'endpoint `http://127.0.0.1:11434/v1`. Con Docker Desktop usa invece `http://host.docker.internal:11434/v1`.
+- **Un provider cloud.** I profili Groq e OpenRouter hanno già l'indirizzo impostato. Servono una tua chiave e un modello che supporti gli strumenti. Controlla le quote del provider: l'accesso gratuito può avere limiti.
+- **Un server compatibile OpenAI.** Inserisci il suo endpoint, terminante in `/v1`, e il nome esatto del modello. Se è remoto, deve essere raggiungibile dal computer o dal container che esegue l'app.
+
+Il modello deve supportare streaming e tool calling. Con un modello remoto non serve una GPU sul computer dell'app. Con un provider cloud, anche il contenuto delle richieste viene inviato a quel servizio.
+
+Su Docker Engine Linux un servizio locale in ascolto solo su `127.0.0.1` può non essere raggiungibile dal container. In quel caso serve un endpoint accessibile dalla rete Docker, oppure puoi usare l'avvio senza Docker.
+
+### Collegamento tramite Tailscale, se necessario
+
+Se il server ha un indirizzo Tailscale raggiungibile, puoi usarlo direttamente nell'endpoint. Se invece passi attraverso un altro computer della VPN, puoi aprire un tunnel SSH da PowerShell o dal terminale Linux:
+
+```text
+ssh -N -o ExitOnForwardFailure=yes -L 127.0.0.1:18101:HOST_INFERENZA:8101 UTENTE@HOST_TAILSCALE
+```
+
+Sostituisci `HOST_INFERENZA` con il server del modello, `UTENTE` con l'utente SSH e `HOST_TAILSCALE` con il computer VPN che può raggiungerlo. `8101` è la porta dell'inferenza nell'esempio: cambiala se il servizio ne usa un'altra. Servono accesso SSH e inoltro TCP autorizzato.
+
+Inserisci la password nel terminale, se richiesta, e lascia la finestra aperta. Nel profilo Tailscale usa:
+
+- `http://127.0.0.1:18101/v1` con l'app senza Docker;
+- `http://host.docker.internal:18101/v1` con Docker Desktop su Windows.
+
+Su Docker Engine Linux resta la limitazione del loopback descritta sopra: usa un endpoint VPN raggiungibile dal container o avvia l'app senza Docker. Il tunnel va riaperto dopo aver chiuso il terminale; la password SSH non è la chiave API.
+
+## Come provare la chat
+
+Scrivi «Quali monitor sono disponibili?», poi «Prenota 2 unità MON-24 per CLIENTE-DEMO». L'app mostra la proposta: controlla i dati e scegli se confermare o annullare. Dopo la conferma puoi chiedere di consultare il codice della prenotazione.
+
+**Invio** manda il messaggio, **Maiusc+Invio** va a capo. Dal pannello debug puoi leggere le operazioni eseguite e scaricare i log in JSON. Eliminare una conversazione cancella messaggi e log, ma conserva le prenotazioni già registrate.
+
+## Dati e configurazione
+
+Senza Docker i database SQLite si trovano in `.local`; con Docker sono nel volume `vena-data`. Le due installazioni conservano dati separati.
+
+Puoi configurare tutto dalla pagina web oppure partire da `.env.example` per l'avvio normale e da `.env.docker.example` per Docker. Copia il file togliendo `.example` dal nome. Le impostazioni salvate dall'app hanno precedenza. Per cancellare una chiave già salvata usa la casella dedicata: lasciare il campo vuoto la conserva.
+
+Se la porta è occupata, nell'avvio normale aggiungi `--port 8020` al comando di avvio. Con Docker imposta `VENA_PW_HTTP_PORT=8020` in `.env.docker` e usa:
+
+```bash
+docker compose --env-file .env.docker up -d --build
+```
+
+L'app è pensata per l'uso locale da parte di una persona e non ha un sistema di accesso multiutente. Non esporla direttamente su Internet. File `.env`, chiavi e database personali non vanno pubblicati.
+
+## Dove trovare il codice e come eseguire i test
+
+Il frontend è in `apps/web`, il backend in `apps/api/vena_pw`. Il ciclo agentico è in `harness.py`; `mcp_server.py` espone gli strumenti e `business.py` gestisce catalogo e prenotazioni. Le dipendenze sono dichiarate nei manifest e nei file lock del progetto.
+
+Per installare anche gli strumenti di test usa `python3 scripts/install.py --dev` su Linux o `py -3 scripts/install.py --dev` su Windows. Poi, su Linux:
+
+```bash
+.venv/bin/python -m pytest -q --disable-socket --allow-unix-socket
+npm --prefix apps/web test
+.venv/bin/python scripts/check_repository.py
+```
+
+Su Windows sostituisci `.venv/bin/python` con `.venv\Scripts\python.exe`. I test usano database temporanei. Per il collaudo Docker c'è `scripts/check_docker.py`; per le prove con il modello configurato c'è `scripts/check_live.py`, che invia richieste reali e può consumare la quota del provider.
+
+Il collaudo originale comprende l’avvio Linux, il container Linux e undici scenari: sette con un modello reale e quattro con un provider controllato. Ho provato anche l'avvio Docker su Windows con il collegamento remoto. Restano da completare l'installazione Windows senza Docker e le prove con Ollama e i provider cloud.
+
+I dettagli sono nel [piano dei test](docs/PIANO_TEST.csv) e nella [matrice dei requisiti](docs/TRACCIABILITA.csv). Le evidenze selezionate, con log e screenshot, sono raccolte nell’[indice del collaudo](docs/evidenze/collaudo_2026-11-15/indice.html). I restanti dati temporanei in `.checks` restano esclusi dalla consegna.
+
+Per approfondire: [strumenti MCP](docs/TOOLS_MCP.md), [diagrammi](docs/diagrammi/README.md) e [componenti riutilizzati](docs/PROVENIENZA.txt).
+
+## Proprietà intellettuale
+
+V.E.N.A. (Virtual Engagement Neural Assistant) è un progetto personale di Luca De Leo, avviato nel 2024. Questo repository contiene soltanto la versione universitaria del 2026.
+
+Copyright © 2024–2026 Luca De Leo. Il codice e la documentazione sono distribuiti con licenza [MIT](LICENSE), concessa nel 2026, nei limiti dei diritti del titolare. Il nome, il logo e gli elementi grafici identificativi originali sono esclusi dalla licenza: consulta [BRAND.md](BRAND.md) per le condizioni. Le componenti di terze parti mantengono le rispettive licenze.

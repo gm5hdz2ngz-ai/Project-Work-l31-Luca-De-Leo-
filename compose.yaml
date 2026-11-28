@@ -1,0 +1,30 @@
+name: vena-pegaso
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    init: true
+    restart: unless-stopped
+    # La UI è locale e monoutente: la porta non viene pubblicata sulla rete esterna.
+    ports:
+      - "127.0.0.1:${VENA_PW_HTTP_PORT:-8018}:8016"
+    env_file:
+      - path: .env.docker
+        required: false
+    environment:
+      VENA_PW_DATA_DIR: /data
+    volumes:
+      - vena-data:/data
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    read_only: true
+    tmpfs:
+      - /tmp:size=64m,mode=1777
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    stop_grace_period: 30s
+volumes:
+  vena-data:
