@@ -108,9 +108,13 @@ npm --prefix apps/web test
 
 Su Windows sostituisci `.venv/bin/python` con `.venv\Scripts\python.exe`. I test usano database temporanei. Per il collaudo Docker c'è `scripts/check_docker.py`; per le prove con il modello configurato c'è `scripts/check_live.py`, che invia richieste reali e può consumare la quota del provider.
 
+Per verificare soltanto il contatore nel browser con il modello configurato in `.env` o tramite variabili d’ambiente puoi eseguire `.venv/bin/python scripts/smoke_browser.py --tokens-only` (su Windows usa il percorso Python indicato sopra). Imposta `PW_CHROMIUM_PATH` al percorso del tuo Chrome o Chromium. La prova usa un database separato, richiede la build del frontend e invia richieste reali al modello: verifica input, output e totale su desktop e mobile confrontandoli con i log. Le evidenze locali vengono salvate in `.checks`, esclusa da Git.
+
 Il collaudo originale comprende l’avvio Linux, il container Linux e undici scenari: sette con un modello reale e quattro con un provider controllato. Ho provato anche l'avvio Docker su Windows con il collegamento remoto. Restano da completare l'installazione Windows senza Docker e le prove con Ollama e i provider cloud.
 
 I dettagli sono nel [piano dei test](docs/PIANO_TEST.csv) e nella [matrice dei requisiti](docs/TRACCIABILITA.csv). Le evidenze selezionate, con log e screenshot, sono raccolte nell’[indice del collaudo](docs/evidenze/collaudo_2026-11-15/indice.html). I restanti dati temporanei in `.checks` restano esclusi dalla consegna.
+
+Il totale dei token è visibile accanto a «Dettagli dell’esecuzione», anche a pannello chiuso. Aprendo il debug si trovano i token di input e output dell'intera esecuzione, sommando le chiamate al modello anche quando il ciclo si ferma per una conferma. I consumi dei singoli passaggi restano nei log. Se il provider non comunica un contatore in tutti i passaggi, quel dato resta «non disponibile»: non viene stimato dal testo. Il totale nei log, quando input e output sono presenti, è la loro somma; i frame cumulativi dello stream non vengono sommati tra loro. Se una chiamata si interrompe senza risultato, il consumo complessivo rimane sconosciuto.
 
 Per approfondire: [strumenti MCP](docs/TOOLS_MCP.md), [diagrammi](docs/diagrammi/README.md) e [componenti riutilizzati](docs/PROVENIENZA.txt).
 

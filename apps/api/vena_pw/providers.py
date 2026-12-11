@@ -9,6 +9,7 @@ from typing import Protocol
 import httpx
 
 from .config import Profile
+from .usage import normalize_usage
 
 
 # Errore con codice controllato: gli errori HTTP grezzi possono contenere URL o informazioni riservate.
@@ -78,15 +79,11 @@ class CompatibleProvider:
                         raise ProviderError(
                             "provider_error", "Il modello ha segnalato un errore nello stream."
                         )
-                    measured = event.get("usage")
-                    if isinstance(measured, dict):
-                        usage = {
-                            key: value
-                            for key, value in measured.items()
-                            if key in {"prompt_tokens", "completion_tokens", "total_tokens"}
-                            and type(value) is int
-                            and value >= 0
-                        } or None
+                    # I frame sono fotografie cumulative della singola chiamata, non incrementi.
+                    # Un frame vuoto finale non cancella consumi validi già ricevuti.
+                    measured = normalize_usage(event.get("usage"))
+                    if measured is not None:
+                        usage = measured
                     choices = event.get("choices") or []
                     if not choices:
                         continue

@@ -46,6 +46,9 @@ try{
     await page.locator('.status').filter({hasText:'Completata'}).waitFor();
     await page.locator('.debug>summary').click();
     const history=page.getByRole('combobox',{name:'Esecuzione'});
+    // Il messaggio SSE di completamento precede il caricamento della cronologia nel browser.
+    // Aspetta la seconda esecuzione persistita prima di leggerne le opzioni.
+    await history.locator('option').nth(1).waitFor({state:'attached'});
     const options=await history.locator('option').evaluateAll(nodes=>nodes.map(n=>n.value));
     assert.equal(options.length,2);
     await history.selectOption(options[1]);
@@ -57,6 +60,14 @@ try{
     assert.equal(exported.runs.length,2);
     assert.ok(exported.events.some(e=>e.kind==='confirmation_decided'));
     assert.ok(!JSON.stringify(exported).includes('api_key'));
+    // Confronta il contatore visibile con i consumi persistiti della traccia selezionata.
+    const selectedRun=exported.runs.find(run=>run.id===options[1]);
+    const expectedTokens=selectedRun.prompt_tokens!==null&&selectedRun.completion_tokens!==null
+      ? `${selectedRun.prompt_tokens+selectedRun.completion_tokens} token` : 'token non disponibili';
+    assert.ok((await page.locator('.debug>summary').innerText()).includes(expectedTokens));
+    await page.locator('.debug>summary').click();
+    assert.equal(await page.locator('.debug').getAttribute('open'),null);
+    assert.ok((await page.locator('.debug>summary').innerText()).includes(expectedTokens));
     assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth),true);
     page.once('dialog',dialog=>dialog.dismiss());
     await page.getByRole('button',{name:/Elimina conversazione:/}).first().click();
@@ -71,7 +82,8 @@ try{
 
     assert.deepEqual(failures,[]);
     results.push({scenario:name,status:'passed',llm_used:true,
-      checks:['configurazione','proposta','refresh','conferma o rifiuto','risposta','debug','layout','JavaScript','Invio','Maiusc+Invio','composizione IME','esportazione log','esecuzioni precedenti','cancellazione persistente'],screenshots:false});
+      usage:exported.runs.map(run=>({prompt_tokens:run.prompt_tokens,completion_tokens:run.completion_tokens})),
+      checks:['configurazione','proposta','refresh','conferma o rifiuto','risposta','debug','layout','JavaScript','Invio','Maiusc+Invio','composizione IME','esportazione log','conteggio token a pannello chiuso','esecuzioni precedenti','cancellazione persistente'],screenshots:false});
     await context.close();
   }
 }finally{await browser.close();}

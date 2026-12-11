@@ -49,6 +49,9 @@ export function App() {
   const bottom=useRef<HTMLDivElement>(null);
   const sequence=useRef(0);
   const displayedRun=runs.find(run=>run.id===selectedRun);
+  // Il totale usa i consumi misurati dell'esecuzione selezionata, mai la lunghezza del testo.
+  const totalTokens=displayedRun?.prompt_tokens!=null&&displayedRun.completion_tokens!=null
+    ? displayedRun.prompt_tokens+displayedRun.completion_tokens : null;
   const chosen=profiles.find(p=>p.id===profile);
 
   // Carica cronologia e configurazione locale, senza invocare il modello all'apertura.
@@ -245,14 +248,15 @@ export function App() {
           <textarea id="message-input" value={input} onChange={e=>setInput(e.target.value)} placeholder="Chiedi informazioni sul catalogo…" maxLength={8000} rows={2} onKeyDown={composerKey} aria-describedby="composer-hint" disabled={busy||!!deleting||!!pending}/>
           {busy?<button type="button" onClick={()=>controller.current?.abort()}>Interrompi</button>:<button disabled={!input.trim()||!!pending||!!deleting||!chosen?.configured}>Invia ↑</button>}</form>
         <p id="composer-hint" className="composer-hint">Invio per inviare · Maiusc+Invio per andare a capo</p>
-        <details className="debug"><summary>Dettagli dell’esecuzione · {events.length} eventi</summary>
+        <details className="debug"><summary>Dettagli dell’esecuzione · {events.length} eventi
+          {busy?' · conteggio token al termine':displayedRun?(totalTokens===null?' · token non disponibili':` · ${totalTokens} token`):''}</summary>
           <div className="debug-tools">
             {!!runs.length&&<label>Esecuzione <select aria-label="Esecuzione" value={selectedRun} disabled={busy||!!deleting}
               onChange={e=>void selectRun(e.target.value)}>{runs.map(run=><option key={run.id} value={run.id}>
                 {new Date(run.created_at).toLocaleString('it-IT')} · {run.status}</option>)}</select></label>}
             {selected&&<a href={`/api/conversations/${selected}/export`} download>Scarica conversazione e log (JSON)</a>}
           </div>
-          {displayedRun&&<p>Token input: {displayedRun.prompt_tokens??'non disponibili'} · output: {displayedRun.completion_tokens??'non disponibili'}</p>}
+          {displayedRun&&!busy&&<p>Token dell’esecuzione · input: {displayedRun.prompt_tokens??'non disponibili'} · output: {displayedRun.completion_tokens??'non disponibili'} · totale: {totalTokens??'non disponibile'}</p>}
           <div className="event-list">{events.map(e=><details key={e.id}><summary>{e.kind}{typeof e.payload.iteration==='number'?` · passo ${e.payload.iteration}`:''}</summary>
             <pre>{JSON.stringify(e.payload,null,2)}</pre></details>)}{!events.length&&<p>Gli eventi appariranno durante l'esecuzione.</p>}</div></details>
       </footer>

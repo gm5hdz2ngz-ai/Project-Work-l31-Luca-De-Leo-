@@ -1,5 +1,6 @@
 """Collaudo browser con modello reale: dati isolati, nessuno screenshot o modifica ai servizi VENA."""
 
+import argparse
 import json
 import os
 from pathlib import Path
@@ -30,6 +31,10 @@ def wait_ready(url, process):
 
 # Usa un database nuovo e termina solo il processo creato dalla prova.
 def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--tokens-only", action="store_true", help="Verifica i consumi senza prenotazioni.")
+    args = parser.parse_args()
+    browser_script = "tests/token_usage.mjs" if args.tokens_only else "tests/browser.mjs"
     port = 8017
     with socket.socket() as check:
         check.bind(("127.0.0.1", port))
@@ -67,7 +72,7 @@ def main():
             try:
                 wait_ready(f"http://127.0.0.1:{port}/api/health", process)
                 result = subprocess.run(
-                    ["node", "tests/browser.mjs"],
+                    ["node", browser_script],
                     cwd=ROOT / "apps/web",
                     env=env,
                     text=True,

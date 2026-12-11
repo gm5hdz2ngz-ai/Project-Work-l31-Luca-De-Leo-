@@ -3,23 +3,23 @@
 import asyncio
 import json
 from contextlib import asynccontextmanager
-from uuid import UUID
 from urllib.parse import urlsplit
+from uuid import UUID
 
 import httpx
 from fastapi import FastAPI, HTTPException, Request, Response
-from fastapi.responses import StreamingResponse, JSONResponse
+from fastapi.responses import JSONResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
-from .config import ROOT
-from pydantic import BaseModel, Field, ConfigDict
+from pydantic import BaseModel, ConfigDict, Field
 
-from .config import Settings
+from .business import Business
+from .config import ROOT, Settings
+from .harness import SYSTEM, Harness
+from .mcp_client import connect
 from .profiles import Profiles
 from .providers import CompatibleProvider, ProviderError
-from .storage import Store, BusyConversation
-from .business import Business
-from .harness import Harness, SYSTEM
-from .mcp_client import connect
+from .storage import BusyConversation, Store
+from .usage import normalize_usage
 
 
 # Valida le richieste di chat prima di creare una generazione o contattare il modello.
@@ -209,6 +209,9 @@ def create_app(settings=None, provider_factory=None, connector=connect):
 
     # Unico punto di invocazione del ciclo, condiviso da primo invio e ripresa dopo conferma.
     def stream_run(run_id, profile, state):
+        # Converte anche checkpoint precedenti prima del primo evento e di possibili disconnessioni.
+        known = state.pop("usage_known", True)
+        state["usage"] = normalize_usage(state["usage"]) if known else None
         store = app.state.store
 
         # Garantisce uno stato terminale anche per timeout e chiusure della connessione.
@@ -242,7 +245,7 @@ def create_app(settings=None, provider_factory=None, connector=connect):
                     else "Esecuzione non riuscita o tempo massimo superato. Consultare gli eventi disponibili."
                 )
                 store.log(run_id, "execution_error", {"iteration": state["iteration"], "code": code})
-                store.finish(run_id, state["content"], "failed", code, None)
+                store.finish(run_id, state["content"], "failed", code, state["usage"])
                 finished = True
                 yield sse({"type": "error", "generation_id": run_id, "code": code, "message": message})
             finally:
@@ -252,7 +255,7 @@ def create_app(settings=None, provider_factory=None, connector=connect):
                         state["content"],
                         "interrupted",
                         "client_disconnected",
-                        state["usage"] if state["usage_known"] else None,
+                        state["usage"],
                     )
 
         return StreamingResponse(

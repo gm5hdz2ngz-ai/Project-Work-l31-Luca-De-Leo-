@@ -5,9 +5,11 @@ import re
 import secrets
 
 from jsonschema import Draft202012Validator
+
 from .business import Business
 from .mcp_client import connect
 from .providers import ProviderError
+from .usage import add_usage, normalize_usage
 
 SYSTEM = """Sei V.E.N.A. — VIRTUAL ENGAGEMENT NEURAL ASSISTANT, assistente di una PMI commerciale di materiale informatico (dati sintetici).
 Rispondi in italiano, in modo chiaro e conciso. Aiuta a cercare prodotti, verificare scorte, prenotare e consultare prenotazioni.
@@ -44,7 +46,6 @@ class Harness:
             "content": "",
             "calls": [],
             "usage": {"prompt_tokens": 0, "completion_tokens": 0, "total_tokens": 0},
-            "usage_known": True,
         }
 
     # Salva l’evento nel database prima di mostrarlo nel debug.
@@ -157,7 +158,7 @@ class Harness:
                                     "generation_id": run_id,
                                     "status": "waiting_confirmation",
                                     "content": state["content"],
-                                    "usage": state["usage"] if state["usage_known"] else None,
+                                    "usage": state["usage"],
                                 }
                                 return
                             approved = state.pop("approved")
@@ -192,7 +193,7 @@ class Harness:
                                     state["content"],
                                     "completed",
                                     "confirmation_denied",
-                                    state["usage"] if state["usage_known"] else None,
+                                    state["usage"],
                                 )
                                 yield {
                                     "type": "done",
@@ -257,6 +258,10 @@ class Harness:
                 )
                 answer = ""
                 terminal = None
+                # Finché manca il risultato della nuova chiamata il consumo complessivo è ignoto.
+                # In caso di timeout o disconnessione non pubblichiamo il solo totale precedente.
+                previous_usage = state["usage"]
+                state["usage"] = None
                 async for event in self.provider.stream(
                     state["messages"], self.config.max_output_tokens, specs
                 ):
@@ -268,12 +273,8 @@ class Harness:
                         terminal = event
                 if terminal is None:
                     raise ProviderError("incomplete_stream", "Risultato finale del modello assente.")
-                usage = terminal.get("usage")
-                if usage and all(type(usage.get(k)) is int for k in state["usage"]):
-                    for key in state["usage"]:
-                        state["usage"][key] += usage[key]
-                else:
-                    state["usage_known"] = False
+                usage = normalize_usage(terminal.get("usage"))
+                state["usage"] = add_usage(previous_usage, usage)
                 yield self.event(
                     run_id, state, "model_result", finish_reason=terminal["finish_reason"], usage=usage
                 )
@@ -296,7 +297,7 @@ class Harness:
                 reason = terminal["finish_reason"]
                 status = "completed" if reason == "stop" else "incomplete"
                 self.store.finish(
-                    run_id, state["content"], status, reason, state["usage"] if state["usage_known"] else None
+                    run_id, state["content"], status, reason, state["usage"]
                 )
                 yield {
                     "type": "done",
@@ -304,6 +305,6 @@ class Harness:
                     "status": status,
                     "content": state["content"],
                     "finish_reason": reason,
-                    "usage": state["usage"] if state["usage_known"] else None,
+                    "usage": state["usage"],
                 }
                 return

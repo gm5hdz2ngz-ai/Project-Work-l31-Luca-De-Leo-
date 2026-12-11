@@ -3,8 +3,8 @@
 from pathlib import Path
 
 from sqlalchemy import create_engine, delete, event, select, text
-from sqlalchemy.orm import sessionmaker
 from sqlalchemy.exc import IntegrityError
+from sqlalchemy.orm import sessionmaker
 
 from .models import Base, Conversation, Generation, Message, RunEvent, RunState
 
@@ -182,6 +182,10 @@ class Store:
         with self.session.begin() as db:
             run = db.get(Generation, run_id)
             run.status = "waiting_confirmation"
+            # Il debug mostra i consumi già misurati anche mentre l'utente valuta la proposta.
+            usage = state.get("usage") or {}
+            run.prompt_tokens = usage.get("prompt_tokens")
+            run.completion_tokens = usage.get("completion_tokens")
             previous = db.get(RunState, run_id)
             if previous:
                 previous.state = state
