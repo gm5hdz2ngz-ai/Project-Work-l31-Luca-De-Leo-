@@ -1,0 +1,25 @@
+# Configurazioni e dati locali, mai nella consegna
+.env
+.env.*
+!.env.example
+!.env.docker.example
+.local/
+.checks/
+.venv/
+node_modules
+dist/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+*.tsbuildinfo
+*.sqlite*
+*.db
+*.log
+*.zip
+*.pem
+*.key
+*.p12
+*.docx
+*.pdf

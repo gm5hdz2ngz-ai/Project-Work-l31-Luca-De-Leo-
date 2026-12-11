@@ -1,0 +1,26 @@
+# Il contesto contiene solo sorgenti e manifest necessari alla build, non l'intera cartella di lavoro.
+**
+!Dockerfile
+!.dockerignore
+!pyproject.toml
+!requirements.lock
+!apps/
+!apps/api/
+!apps/api/vena_pw/
+!apps/api/vena_pw/*.py
+!apps/web/
+!apps/web/package.json
+!apps/web/package-lock.json
+!apps/web/index.html
+!apps/web/tsconfig.json
+!apps/web/vite.config.mjs
+!apps/web/src/
+!apps/web/src/**
+# Difesa aggiuntiva per configurazioni eventualmente inserite nelle directory dei sorgenti.
+**/.env*
+**/*.pem
+**/*.key
+**/*.p12
+**/*.sqlite*
+**/*.db
+**/__pycache__/**
