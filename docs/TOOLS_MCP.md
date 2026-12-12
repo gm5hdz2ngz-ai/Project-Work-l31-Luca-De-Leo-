@@ -24,6 +24,8 @@ Esempi di parametri:
 {"codice":"PRE-CODICE-RESTITUITO"}
 ```
 
+Il modello propone `crea_prenotazione` quando la richiesta contiene i dati necessari. Questa proposta viene intercettata dall'harness e fa comparire la scheda di conferma: non esegue ancora la chiamata MCP. La descrizione inviata al modello esplicita questa distinzione, per evitare una domanda di conferma aggiuntiva in chat. Un «sì» testuale non autorizza la scrittura.
+
 Per la scrittura il server richiede inoltre metadati MCP `authorization`, generati esclusivamente dall'harness dopo il clic dell'utente. Non fanno parte dei parametri selezionabili dal modello. L’autorizzazione vale solo per i parametri confermati e dura 120 secondi. Il suo identificativo è associato a una sola prenotazione. Una ripetizione della medesima chiamata autorizzata restituisce il risultato esistente senza ridurre nuovamente le scorte.
 
 Errori previsti: prodotto o prenotazione inesistenti, scorte insufficienti, autorizzazione assente, diversa o scaduta. Un errore aziendale restituisce `ok=false` e non lascia modifiche parziali. Argomenti invalidi vengono respinti; tool inesistenti e guasti vengono registrati e restituiti al modello, entro i limiti del ciclo. Un timeout dopo una scrittura autorizzata viene trattato come esito incerto e non provoca un nuovo tentativo automatico.

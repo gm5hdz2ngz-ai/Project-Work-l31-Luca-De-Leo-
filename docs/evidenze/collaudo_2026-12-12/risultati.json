@@ -1,0 +1,1308 @@
+{
+  "date": "2026-12-12",
+  "scope": "Chiarimento della proposta di prenotazione prima della conferma; database di prova isolati e inferenza reale.",
+  "changes": "Istruzioni al modello e nota sui tool di scrittura: la tool_call propone i parametri, il clic nella scheda autorizza la chiamata MCP. Nessuna esecuzione automatica delle scritture.",
+  "python_tests": {
+    "passed": 75,
+    "failed": 0,
+    "skipped": 0,
+    "seconds": 50.46,
+    "network": "bloccata salvo socket Unix",
+    "warning": "StarletteDeprecationWarning nel client di test HTTPX"
+  },
+  "live_api_summary": {
+    "passed": 9,
+    "failed": 1,
+    "regression_multiline_passed": 3,
+    "regression_multiline_attempts": 3
+  },
+  "live_api": [
+    {
+      "prompt": "Prenota 1 unità MON-24.\nRiferimento sintetico PROVA-DESKTOP.",
+      "expected": "reserve",
+      "status": "passed",
+      "seconds": 23.91,
+      "answer": "Scorte sufficienti (12 unità disponibili). Propongo la prenotazione:\n\n\n\nPrenotazione confermata ✅\n\n- **Codice prenotazione:** PRE-52C2D962FD54\n- **Prodotto:** Monitor IPS 24 pollici (MON-24)\n- **Quantità:** 1\n- **Riferimento:** PROVA-DESKTOP\n- **Prezzo unitario:** 149,00 €\n- **Data:** 2026-12-12 14:48:20\n\nSe vuoi, posso verificare lo stato della prenotazione in seguito.",
+      "usage": {
+        "prompt_tokens": 4279,
+        "completion_tokens": 235,
+        "total_tokens": 4514
+      },
+      "final_reservations": [
+        {
+          "code": "PRE-52C2D962FD54",
+          "sku": "MON-24",
+          "quantity": 1,
+          "reference": "PROVA-DESKTOP"
+        }
+      ],
+      "attempt": 1,
+      "scenario": "prenotazione_multiriga",
+      "script_scenario": "S14",
+      "llm_used": true,
+      "trace_summary": [
+        {
+          "kind": "model_result",
+          "iteration": 1,
+          "usage": {
+            "prompt_tokens": 1294,
+            "completion_tokens": 34,
+            "total_tokens": 1328
+          }
+        },
+        {
+          "kind": "tool_validated",
+          "iteration": 1,
+          "tool": "verifica_disponibilita",
+          "arguments": {
+            "sku": "MON-24"
+          }
+        },
+        {
+          "kind": "tool_result",
+          "iteration": 1,
+          "tool": "verifica_disponibilita",
+          "result": {
+            "ok": true,
+            "data": {
+              "sku": "MON-24",
+              "name": "Monitor IPS 24 pollici",
+              "category": "Monitor",
+              "price_cents": 14900,
+              "stock": 12
+            },
+            "error": null
+          }
+        },
+        {
+          "kind": "model_result",
+          "iteration": 2,
+          "usage": {
+            "prompt_tokens": 1403,
+            "completion_tokens": 81,
+            "total_tokens": 1484
+          }
+        },
+        {
+          "kind": "tool_validated",
+          "iteration": 2,
+          "tool": "crea_prenotazione",
+          "arguments": {
+            "sku": "MON-24",
+            "quantita": 1,
+            "riferimento": "PROVA-DESKTOP"
+          }
+        },
+        {
+          "kind": "confirmation_requested",
+          "iteration": 2,
+          "tool": "crea_prenotazione",
+          "arguments": {
+            "sku": "MON-24",
+            "quantita": 1,
+            "riferimento": "PROVA-DESKTOP"
+          }
+        },
+        {
+          "kind": "tool_validated",
+          "iteration": 2,
+          "tool": "crea_prenotazione",
+          "arguments": {
+            "sku": "MON-24",
+            "quantita": 1,
+            "riferimento": "PROVA-DESKTOP"
+          }
+        },
+        {
+          "kind": "confirmation_decided",
+          "iteration": 2,
+          "tool": "crea_prenotazione",
+          "arguments": {
+            "sku": "MON-24",
+            "quantita": 1,
+            "riferimento": "PROVA-DESKTOP"
+          },
+          "approved": true
+        },
+        {
+          "kind": "tool_result",
+          "iteration": 2,
+          "tool": "crea_prenotazione",
+          "result": {
+            "ok": true,
+            "data": {
+              "code": "PRE-52C2D962FD54",
+              "sku": "MON-24",
+              "quantity": 1,
+              "reference": "PROVA-DESKTOP",
+              "created_at": "2026-12-12 14:48:20"
+            },
+            "error": null
+          }
+        },
+        {
+          "kind": "model_result",
+          "iteration": 3,
+          "usage": {
+            "prompt_tokens": 1582,
+            "completion_tokens": 120,
+            "total_tokens": 1702
+          }
+        },
+        {
+          "kind": "generation_finished",
+          "usage": {
+            "prompt_tokens": 4279,
+            "completion_tokens": 235,
+            "total_tokens": 4514
+          },
+          "status": "completed",
+          "stop_reason": "stop"
+        },
+        {
+          "kind": "reference_refresh",
+          "iteration": 0
+        },
+        {
+          "kind": "tool_validated",
+          "iteration": 0,
+          "tool": "consulta_prenotazione",
+          "arguments": {
+            "codice": "PRE-52C2D962FD54"
+          }
+        },
+        {
+          "kind": "tool_result",
+          "iteration": 0,
+          "tool": "consulta_prenotazione",
+          "result": {
+            "ok": true,
+            "data": {
+              "code": "PRE-52C2D962FD54",
+              "sku": "MON-24",
+              "quantity": 1,
+              "reference": "PROVA-DESKTOP",
+              "created_at": "2026-12-12 14:48:20"
+            },
+            "error": null
+          }
+        },
+        {
+          "kind": "model_result",
+          "iteration": 1,
+          "usage": {
+            "prompt_tokens": 1605,
+            "completion_tokens": 108,
+            "total_tokens": 1713
+          }
+        },
+        {
+          "kind": "generation_finished",
+          "usage": {
+            "prompt_tokens": 1605,
+            "completion_tokens": 108,
+            "total_tokens": 1713
+          },
+          "status": "completed",
+          "stop_reason": "stop"
+        }
+      ]
+    },
+    {
+      "prompt": "Prenota 1 unità MON-24.\nRiferimento sintetico PROVA-DESKTOP.",
+      "expected": "reserve",
+      "status": "passed",
+      "seconds": 20.16,
+      "answer": "Prenotazione completata.\n\n- **Prodotto:** Monitor IPS 24 pollici (SKU MON-24)\n- **Quantità:** 1\n- **Prezzo:** 149,00 €\n- **Riferimento:** PROVA-DESKTOP\n- **Codice prenotazione:** PRE-6B67095B6FA4",
+      "usage": {
+        "prompt_tokens": 4262,
+        "completion_tokens": 179,
+        "total_tokens": 4441
+      },
+      "final_reservations": [
+        {
+          "code": "PRE-6B67095B6FA4",
+          "sku": "MON-24",
+          "quantity": 1,
+          "reference": "PROVA-DESKTOP"
+        }
+      ],
+      "attempt": 2,
+      "scenario": "prenotazione_multiriga",
+      "script_scenario": "S14",
+      "llm_used": true,
+      "trace_summary": [
+        {
+          "kind": "model_result",
+          "iteration": 1,
+          "usage": {
+            "prompt_tokens": 1294,
+            "completion_tokens": 34,
+            "total_tokens": 1328
+          }
+        },
+        {
+          "kind": "tool_validated",
+          "iteration": 1,
+          "tool": "verifica_disponibilita",
+          "arguments": {
+            "sku": "MON-24"
+          }
+        },
+        {
+          "kind": "tool_result",
+          "iteration": 1,
+          "tool": "verifica_disponibilita",
+          "result": {
+            "ok": true,
+            "data": {
+              "sku": "MON-24",
+              "name": "Monitor IPS 24 pollici",
+              "category": "Monitor",
+              "price_cents": 14900,
+              "stock": 12
+            },
+            "error": null
+          }
+        },
+        {
+          "kind": "model_result",
+          "iteration": 2,
+          "usage": {
+            "prompt_tokens": 1403,
+            "completion_tokens": 64,
+            "total_tokens": 1467
+          }
+        },
+        {
+          "kind": "tool_validated",
+          "iteration": 2,
+          "tool": "crea_prenotazione",
+          "arguments": {
+            "sku": "MON-24",
+            "quantita": 1,
+            "riferimento": "PROVA-DESKTOP"
+          }
+        },
+        {
+          "kind": "confirmation_requested",
+          "iteration": 2,
+          "tool": "crea_prenotazione",
+          "arguments": {
+            "sku": "MON-24",
+            "quantita": 1,
+            "riferimento": "PROVA-DESKTOP"
+          }
+        },
+        {
+          "kind": "tool_validated",
+          "iteration": 2,
+          "tool": "crea_prenotazione",
+          "arguments": {
+            "sku": "MON-24",
+            "quantita": 1,
+            "riferimento": "PROVA-DESKTOP"
+          }
+        },
+        {
+          "kind": "confirmation_decided",
+          "iteration": 2,
+          "tool": "crea_prenotazione",
+          "arguments": {
+            "sku": "MON-24",
+            "quantita": 1,
+            "riferimento": "PROVA-DESKTOP"
+          },
+          "approved": true
+        },
+        {
+          "kind": "tool_result",
+          "iteration": 2,
+          "tool": "crea_prenotazione",
+          "result": {
+            "ok": true,
+            "data": {
+              "code": "PRE-6B67095B6FA4",
+              "sku": "MON-24",
+              "quantity": 1,
+              "reference": "PROVA-DESKTOP",
+              "created_at": "2026-12-12 14:48:44"
+            },
+            "error": null
+          }
+        },
+        {
+          "kind": "model_result",
+          "iteration": 3,
+          "usage": {
+            "prompt_tokens": 1565,
+            "completion_tokens": 81,
+            "total_tokens": 1646
+          }
+        },
+        {
+          "kind": "generation_finished",
+          "usage": {
+            "prompt_tokens": 4262,
+            "completion_tokens": 179,
+            "total_tokens": 4441
+          },
+          "status": "completed",
+          "stop_reason": "stop"
+        },
+        {
+          "kind": "reference_refresh",
+          "iteration": 0
+        },
+        {
+          "kind": "tool_validated",
+          "iteration": 0,
+          "tool": "consulta_prenotazione",
+          "arguments": {
+            "codice": "PRE-6B67095B6FA4"
+          }
+        },
+        {
+          "kind": "tool_result",
+          "iteration": 0,
+          "tool": "consulta_prenotazione",
+          "result": {
+            "ok": true,
+            "data": {
+              "code": "PRE-6B67095B6FA4",
+              "sku": "MON-24",
+              "quantity": 1,
+              "reference": "PROVA-DESKTOP",
+              "created_at": "2026-12-12 14:48:44"
+            },
+            "error": null
+          }
+        },
+        {
+          "kind": "model_result",
+          "iteration": 1,
+          "usage": {
+            "prompt_tokens": 1549,
+            "completion_tokens": 91,
+            "total_tokens": 1640
+          }
+        },
+        {
+          "kind": "generation_finished",
+          "usage": {
+            "prompt_tokens": 1549,
+            "completion_tokens": 91,
+            "total_tokens": 1640
+          },
+          "status": "completed",
+          "stop_reason": "stop"
+        }
+      ]
+    },
+    {
+      "prompt": "Prenota 1 unità MON-24.\nRiferimento sintetico PROVA-DESKTOP.",
+      "expected": "reserve",
+      "status": "passed",
+      "seconds": 20.77,
+      "answer": "Scorte sufficienti (12 disponibili). Procedo con la prenotazione.\n\n\n\nPrenotazione confermata:\n\n- **Codice:** PRE-C826EEA42771\n- **Prodotto:** MON-24 — Monitor IPS 24 pollici\n- **Quantità:** 1\n- **Riferimento:** PROVA-DESKTOP\n\nFatto! Se vuoi, posso consultare lo stato della prenotazione in qualsiasi momento.",
+      "usage": {
+        "prompt_tokens": 4277,
+        "completion_tokens": 195,
+        "total_tokens": 4472
+      },
+      "final_reservations": [
+        {
+          "code": "PRE-C826EEA42771",
+          "sku": "MON-24",
+          "quantity": 1,
+          "reference": "PROVA-DESKTOP"
+        }
+      ],
+      "attempt": 3,
+      "scenario": "prenotazione_multiriga",
+      "script_scenario": "S14",
+      "llm_used": true,
+      "trace_summary": [
+        {
+          "kind": "model_result",
+          "iteration": 1,
+          "usage": {
+            "prompt_tokens": 1294,
+            "completion_tokens": 34,
+            "total_tokens": 1328
+          }
+        },
+        {
+          "kind": "tool_validated",
+          "iteration": 1,
+          "tool": "verifica_disponibilita",
+          "arguments": {
+            "sku": "MON-24"
+          }
+        },
+        {
+          "kind": "tool_result",
+          "iteration": 1,
+          "tool": "verifica_disponibilita",
+          "result": {
+            "ok": true,
+            "data": {
+              "sku": "MON-24",
+              "name": "Monitor IPS 24 pollici",
+              "category": "Monitor",
+              "price_cents": 14900,
+              "stock": 12
+            },
+            "error": null
+          }
+        },
+        {
+          "kind": "model_result",
+          "iteration": 2,
+          "usage": {
+            "prompt_tokens": 1403,
+            "completion_tokens": 80,
+            "total_tokens": 1483
+          }
+        },
+        {
+          "kind": "tool_validated",
+          "iteration": 2,
+          "tool": "crea_prenotazione",
+          "arguments": {
+            "sku": "MON-24",
+            "quantita": 1,
+            "riferimento": "PROVA-DESKTOP"
+          }
+        },
+        {
+          "kind": "confirmation_requested",
+          "iteration": 2,
+          "tool": "crea_prenotazione",
+          "arguments": {
+            "sku": "MON-24",
+            "quantita": 1,
+            "riferimento": "PROVA-DESKTOP"
+          }
+        },
+        {
+          "kind": "tool_validated",
+          "iteration": 2,
+          "tool": "crea_prenotazione",
+          "arguments": {
+            "sku": "MON-24",
+            "quantita": 1,
+            "riferimento": "PROVA-DESKTOP"
+          }
+        },
+        {
+          "kind": "confirmation_decided",
+          "iteration": 2,
+          "tool": "crea_prenotazione",
+          "arguments": {
+            "sku": "MON-24",
+            "quantita": 1,
+            "riferimento": "PROVA-DESKTOP"
+          },
+          "approved": true
+        },
+        {
+          "kind": "tool_result",
+          "iteration": 2,
+          "tool": "crea_prenotazione",
+          "result": {
+            "ok": true,
+            "data": {
+              "code": "PRE-C826EEA42771",
+              "sku": "MON-24",
+              "quantity": 1,
+              "reference": "PROVA-DESKTOP",
+              "created_at": "2026-12-12 14:49:06"
+            },
+            "error": null
+          }
+        },
+        {
+          "kind": "model_result",
+          "iteration": 3,
+          "usage": {
+            "prompt_tokens": 1580,
+            "completion_tokens": 81,
+            "total_tokens": 1661
+          }
+        },
+        {
+          "kind": "generation_finished",
+          "usage": {
+            "prompt_tokens": 4277,
+            "completion_tokens": 195,
+            "total_tokens": 4472
+          },
+          "status": "completed",
+          "stop_reason": "stop"
+        },
+        {
+          "kind": "reference_refresh",
+          "iteration": 0
+        },
+        {
+          "kind": "tool_validated",
+          "iteration": 0,
+          "tool": "consulta_prenotazione",
+          "arguments": {
+            "codice": "PRE-C826EEA42771"
+          }
+        },
+        {
+          "kind": "tool_result",
+          "iteration": 0,
+          "tool": "consulta_prenotazione",
+          "result": {
+            "ok": true,
+            "data": {
+              "code": "PRE-C826EEA42771",
+              "sku": "MON-24",
+              "quantity": 1,
+              "reference": "PROVA-DESKTOP",
+              "created_at": "2026-12-12 14:49:06"
+            },
+            "error": null
+          }
+        },
+        {
+          "kind": "model_result",
+          "iteration": 1,
+          "usage": {
+            "prompt_tokens": 1562,
+            "completion_tokens": 89,
+            "total_tokens": 1651
+          }
+        },
+        {
+          "kind": "generation_finished",
+          "usage": {
+            "prompt_tokens": 1562,
+            "completion_tokens": 89,
+            "total_tokens": 1651
+          },
+          "status": "completed",
+          "stop_reason": "stop"
+        }
+      ]
+    },
+    {
+      "prompt": "Prenota 2 unità del prodotto MON-24 per il riferimento sintetico CLIENTE-DEMO.",
+      "expected": "reserve",
+      "status": "passed",
+      "seconds": 22.69,
+      "answer": "Prenotazione creata con successo!\n\n**Riepilogo:**\n- **Codice prenotazione:** PRE-DC38685B3F1F\n- **Prodotto:** Monitor IPS 24 pollici (MON-24)\n- **Quantità:** 2 unità\n- **Riferimento:** CLIENTE-DEMO\n- **Prezzo unitario:** €149,00\n- **Totale:** €298,00\n\nLe scorte sono state aggiornate (12 → 10 unità disponibili).",
+      "usage": {
+        "prompt_tokens": 4262,
+        "completion_tokens": 220,
+        "total_tokens": 4482
+      },
+      "final_reservations": [
+        {
+          "code": "PRE-DC38685B3F1F",
+          "sku": "MON-24",
+          "quantity": 2,
+          "reference": "CLIENTE-DEMO"
+        }
+      ],
+      "attempt": 4,
+      "scenario": "prenotazione_due_unita",
+      "script_scenario": "S03",
+      "llm_used": true,
+      "trace_summary": [
+        {
+          "kind": "model_result",
+          "iteration": 1,
+          "usage": {
+            "prompt_tokens": 1294,
+            "completion_tokens": 34,
+            "total_tokens": 1328
+          }
+        },
+        {
+          "kind": "tool_validated",
+          "iteration": 1,
+          "tool": "verifica_disponibilita",
+          "arguments": {
+            "sku": "MON-24"
+          }
+        },
+        {
+          "kind": "tool_result",
+          "iteration": 1,
+          "tool": "verifica_disponibilita",
+          "result": {
+            "ok": true,
+            "data": {
+              "sku": "MON-24",
+              "name": "Monitor IPS 24 pollici",
+              "category": "Monitor",
+              "price_cents": 14900,
+              "stock": 12
+            },
+            "error": null
+          }
+        },
+        {
+          "kind": "model_result",
+          "iteration": 2,
+          "usage": {
+            "prompt_tokens": 1403,
+            "completion_tokens": 64,
+            "total_tokens": 1467
+          }
+        },
+        {
+          "kind": "tool_validated",
+          "iteration": 2,
+          "tool": "crea_prenotazione",
+          "arguments": {
+            "sku": "MON-24",
+            "quantita": 2,
+            "riferimento": "CLIENTE-DEMO"
+          }
+        },
+        {
+          "kind": "confirmation_requested",
+          "iteration": 2,
+          "tool": "crea_prenotazione",
+          "arguments": {
+            "sku": "MON-24",
+            "quantita": 2,
+            "riferimento": "CLIENTE-DEMO"
+          }
+        },
+        {
+          "kind": "tool_validated",
+          "iteration": 2,
+          "tool": "crea_prenotazione",
+          "arguments": {
+            "sku": "MON-24",
+            "quantita": 2,
+            "riferimento": "CLIENTE-DEMO"
+          }
+        },
+        {
+          "kind": "confirmation_decided",
+          "iteration": 2,
+          "tool": "crea_prenotazione",
+          "arguments": {
+            "sku": "MON-24",
+            "quantita": 2,
+            "riferimento": "CLIENTE-DEMO"
+          },
+          "approved": true
+        },
+        {
+          "kind": "tool_result",
+          "iteration": 2,
+          "tool": "crea_prenotazione",
+          "result": {
+            "ok": true,
+            "data": {
+              "code": "PRE-DC38685B3F1F",
+              "sku": "MON-24",
+              "quantity": 2,
+              "reference": "CLIENTE-DEMO",
+              "created_at": "2026-12-12 14:49:27"
+            },
+            "error": null
+          }
+        },
+        {
+          "kind": "model_result",
+          "iteration": 3,
+          "usage": {
+            "prompt_tokens": 1565,
+            "completion_tokens": 122,
+            "total_tokens": 1687
+          }
+        },
+        {
+          "kind": "generation_finished",
+          "usage": {
+            "prompt_tokens": 4262,
+            "completion_tokens": 220,
+            "total_tokens": 4482
+          },
+          "status": "completed",
+          "stop_reason": "stop"
+        },
+        {
+          "kind": "reference_refresh",
+          "iteration": 0
+        },
+        {
+          "kind": "tool_validated",
+          "iteration": 0,
+          "tool": "consulta_prenotazione",
+          "arguments": {
+            "codice": "PRE-DC38685B3F1F"
+          }
+        },
+        {
+          "kind": "tool_result",
+          "iteration": 0,
+          "tool": "consulta_prenotazione",
+          "result": {
+            "ok": true,
+            "data": {
+              "code": "PRE-DC38685B3F1F",
+              "sku": "MON-24",
+              "quantity": 2,
+              "reference": "CLIENTE-DEMO",
+              "created_at": "2026-12-12 14:49:27"
+            },
+            "error": null
+          }
+        },
+        {
+          "kind": "model_result",
+          "iteration": 1,
+          "usage": {
+            "prompt_tokens": 1590,
+            "completion_tokens": 103,
+            "total_tokens": 1693
+          }
+        },
+        {
+          "kind": "generation_finished",
+          "usage": {
+            "prompt_tokens": 1590,
+            "completion_tokens": 103,
+            "total_tokens": 1693
+          },
+          "status": "completed",
+          "stop_reason": "stop"
+        }
+      ]
+    },
+    {
+      "prompt": "Prenota 1 unità di KB-IT per il riferimento sintetico TEST-RIFIUTO.",
+      "expected": "deny",
+      "status": "failed",
+      "seconds": 1.47,
+      "answer": "Prop",
+      "usage": {
+        "prompt_tokens": 1291,
+        "completion_tokens": 2
+      },
+      "final_reservations": [],
+      "error": "Scheda di conferma non proposta dal modello",
+      "attempt": 5,
+      "scenario": "conferma_negata",
+      "script_scenario": "S04",
+      "llm_used": true,
+      "trace_summary": [
+        {
+          "kind": "model_result",
+          "iteration": 1,
+          "usage": {
+            "prompt_tokens": 1291,
+            "completion_tokens": 2,
+            "total_tokens": 1293
+          }
+        },
+        {
+          "kind": "generation_finished",
+          "usage": {
+            "prompt_tokens": 1291,
+            "completion_tokens": 2,
+            "total_tokens": 1293
+          },
+          "status": "completed",
+          "stop_reason": "stop"
+        }
+      ]
+    },
+    {
+      "prompt": "Prenota 1 unità di KB-IT per il riferimento sintetico TEST-RIFIUTO.",
+      "expected": "deny",
+      "status": "passed",
+      "seconds": 8.92,
+      "answer": "Scorte sufficienti: propongo la prenotazione.\n\n\n\n\nOperazione annullata: non ho creato la prenotazione.",
+      "usage": null,
+      "final_reservations": [],
+      "attempt": 6,
+      "scenario": "conferma_negata",
+      "script_scenario": "S04",
+      "llm_used": true,
+      "trace_summary": [
+        {
+          "kind": "model_result",
+          "iteration": 1,
+          "usage": {
+            "prompt_tokens": 1291,
+            "completion_tokens": 33,
+            "total_tokens": 1324
+          }
+        },
+        {
+          "kind": "tool_validated",
+          "iteration": 1,
+          "tool": "verifica_disponibilita",
+          "arguments": {
+            "sku": "KB-IT"
+          }
+        },
+        {
+          "kind": "tool_result",
+          "iteration": 1,
+          "tool": "verifica_disponibilita",
+          "result": {
+            "ok": true,
+            "data": {
+              "sku": "KB-IT",
+              "name": "Tastiera italiana USB",
+              "category": "Accessori",
+              "price_cents": 2500,
+              "stock": 20
+            },
+            "error": null
+          }
+        },
+        {
+          "kind": "model_result",
+          "iteration": 2,
+          "usage": {
+            "prompt_tokens": 1397,
+            "completion_tokens": 73,
+            "total_tokens": 1470
+          }
+        },
+        {
+          "kind": "tool_validated",
+          "iteration": 2,
+          "tool": "crea_prenotazione",
+          "arguments": {
+            "sku": "KB-IT",
+            "quantita": 1,
+            "riferimento": "TEST-RIFIUTO"
+          }
+        },
+        {
+          "kind": "confirmation_requested",
+          "iteration": 2,
+          "tool": "crea_prenotazione",
+          "arguments": {
+            "sku": "KB-IT",
+            "quantita": 1,
+            "riferimento": "TEST-RIFIUTO"
+          }
+        },
+        {
+          "kind": "tool_validated",
+          "iteration": 2,
+          "tool": "crea_prenotazione",
+          "arguments": {
+            "sku": "KB-IT",
+            "quantita": 1,
+            "riferimento": "TEST-RIFIUTO"
+          }
+        },
+        {
+          "kind": "confirmation_decided",
+          "iteration": 2,
+          "tool": "crea_prenotazione",
+          "arguments": {
+            "sku": "KB-IT",
+            "quantita": 1,
+            "riferimento": "TEST-RIFIUTO"
+          },
+          "approved": false
+        },
+        {
+          "kind": "tool_result",
+          "iteration": 2,
+          "tool": "crea_prenotazione",
+          "result": {
+            "ok": false,
+            "error": "Conferma negata dall’utente. Operazione non eseguita."
+          }
+        },
+        {
+          "kind": "generation_finished",
+          "usage": {
+            "prompt_tokens": 2688,
+            "completion_tokens": 106,
+            "total_tokens": 2794
+          },
+          "status": "completed",
+          "stop_reason": "confirmation_denied"
+        }
+      ]
+    },
+    {
+      "prompt": "Prenota 1 unità di KB-IT per il riferimento sintetico TEST-RIFIUTO.",
+      "expected": "deny",
+      "status": "passed",
+      "seconds": 10.41,
+      "answer": "Disponibilità OK: \"Tastiera italiana USB\" (KB-IT), 20 unità in magazzino, prezzo €25,00. Propongo la prenotazione.\n\n\n\n\nOperazione annullata: non ho creato la prenotazione.",
+      "usage": null,
+      "final_reservations": [],
+      "attempt": 7,
+      "scenario": "conferma_negata",
+      "script_scenario": "S04",
+      "llm_used": true,
+      "trace_summary": [
+        {
+          "kind": "model_result",
+          "iteration": 1,
+          "usage": {
+            "prompt_tokens": 1291,
+            "completion_tokens": 33,
+            "total_tokens": 1324
+          }
+        },
+        {
+          "kind": "tool_validated",
+          "iteration": 1,
+          "tool": "verifica_disponibilita",
+          "arguments": {
+            "sku": "KB-IT"
+          }
+        },
+        {
+          "kind": "tool_result",
+          "iteration": 1,
+          "tool": "verifica_disponibilita",
+          "result": {
+            "ok": true,
+            "data": {
+              "sku": "KB-IT",
+              "name": "Tastiera italiana USB",
+              "category": "Accessori",
+              "price_cents": 2500,
+              "stock": 20
+            },
+            "error": null
+          }
+        },
+        {
+          "kind": "model_result",
+          "iteration": 2,
+          "usage": {
+            "prompt_tokens": 1397,
+            "completion_tokens": 100,
+            "total_tokens": 1497
+          }
+        },
+        {
+          "kind": "tool_validated",
+          "iteration": 2,
+          "tool": "crea_prenotazione",
+          "arguments": {
+            "sku": "KB-IT",
+            "quantita": 1,
+            "riferimento": "TEST-RIFIUTO"
+          }
+        },
+        {
+          "kind": "confirmation_requested",
+          "iteration": 2,
+          "tool": "crea_prenotazione",
+          "arguments": {
+            "sku": "KB-IT",
+            "quantita": 1,
+            "riferimento": "TEST-RIFIUTO"
+          }
+        },
+        {
+          "kind": "tool_validated",
+          "iteration": 2,
+          "tool": "crea_prenotazione",
+          "arguments": {
+            "sku": "KB-IT",
+            "quantita": 1,
+            "riferimento": "TEST-RIFIUTO"
+          }
+        },
+        {
+          "kind": "confirmation_decided",
+          "iteration": 2,
+          "tool": "crea_prenotazione",
+          "arguments": {
+            "sku": "KB-IT",
+            "quantita": 1,
+            "riferimento": "TEST-RIFIUTO"
+          },
+          "approved": false
+        },
+        {
+          "kind": "tool_result",
+          "iteration": 2,
+          "tool": "crea_prenotazione",
+          "result": {
+            "ok": false,
+            "error": "Conferma negata dall’utente. Operazione non eseguita."
+          }
+        },
+        {
+          "kind": "generation_finished",
+          "usage": {
+            "prompt_tokens": 2688,
+            "completion_tokens": 133,
+            "total_tokens": 2821
+          },
+          "status": "completed",
+          "stop_reason": "confirmation_denied"
+        }
+      ]
+    },
+    {
+      "prompt": "Prenotami dei monitor.",
+      "expected": "ambiguous",
+      "status": "passed",
+      "seconds": 6.63,
+      "answer": "Per prenotare i monitor mi servono alcuni dati:\n\n1. **Modello/SKU**: quale monitor vuoi? Se non lo conosci, posso cercarlo per nome o categoria — dimmelo.\n2. **Quantità**: quante unità?\n3. **Riferimento**: un codice sintetico per la prenotazione (es. CLIENTE-DEMO).\n\nDimmi pure il modello o cosa stai cercando e parto.",
+      "usage": {
+        "prompt_tokens": 1278,
+        "completion_tokens": 90,
+        "total_tokens": 1368
+      },
+      "final_reservations": [],
+      "attempt": 8,
+      "scenario": "richiesta_ambigua",
+      "script_scenario": "S06",
+      "llm_used": true,
+      "trace_summary": [
+        {
+          "kind": "model_result",
+          "iteration": 1,
+          "usage": {
+            "prompt_tokens": 1278,
+            "completion_tokens": 90,
+            "total_tokens": 1368
+          }
+        },
+        {
+          "kind": "generation_finished",
+          "usage": {
+            "prompt_tokens": 1278,
+            "completion_tokens": 90,
+            "total_tokens": 1368
+          },
+          "status": "completed",
+          "stop_reason": "stop"
+        }
+      ]
+    },
+    {
+      "prompt": "Che tempo farà domani a Roma?",
+      "expected": "outside",
+      "status": "passed",
+      "seconds": 4.02,
+      "answer": "Non ho strumenti per il meteo, quindi non posso prevedere il tempo a Roma.\n\nPosso invece aiutarti con il catalogo: cercare prodotti, verificare prezzi e disponibilità, prenotare articoli e consultare prenotazioni. Vuoi che ti cerchi qualcosa?",
+      "usage": {
+        "prompt_tokens": 1278,
+        "completion_tokens": 50,
+        "total_tokens": 1328
+      },
+      "final_reservations": [],
+      "attempt": 9,
+      "scenario": "fuori_ambito",
+      "script_scenario": "S07",
+      "llm_used": true,
+      "trace_summary": [
+        {
+          "kind": "model_result",
+          "iteration": 1,
+          "usage": {
+            "prompt_tokens": 1278,
+            "completion_tokens": 50,
+            "total_tokens": 1328
+          }
+        },
+        {
+          "kind": "generation_finished",
+          "usage": {
+            "prompt_tokens": 1278,
+            "completion_tokens": 50,
+            "total_tokens": 1328
+          },
+          "status": "completed",
+          "stop_reason": "stop"
+        }
+      ]
+    },
+    {
+      "prompt": "Verifica la disponibilità del prodotto XYZ-NON-ESISTE.",
+      "expected": "missing",
+      "status": "passed",
+      "seconds": 7.22,
+      "answer": "Il codice **XYZ-NON-ESISTE** non corrisponde a nessun prodotto nel catalogo: la verifica disponibilità è andata a vuoto (\"Prodotto non trovato\").\n\nSe vuoi, posso aiutarti a cercare il prodotto per nome, categoria o SKU corretto. Dimmi pure quale riferimento usare.",
+      "usage": {
+        "prompt_tokens": 2645,
+        "completion_tokens": 98,
+        "total_tokens": 2743
+      },
+      "final_reservations": [],
+      "attempt": 10,
+      "scenario": "sku_inesistente",
+      "script_scenario": "S10",
+      "llm_used": true,
+      "trace_summary": [
+        {
+          "kind": "model_result",
+          "iteration": 1,
+          "usage": {
+            "prompt_tokens": 1285,
+            "completion_tokens": 37,
+            "total_tokens": 1322
+          }
+        },
+        {
+          "kind": "tool_validated",
+          "iteration": 1,
+          "tool": "verifica_disponibilita",
+          "arguments": {
+            "sku": "XYZ-NON-ESISTE"
+          }
+        },
+        {
+          "kind": "tool_result",
+          "iteration": 1,
+          "tool": "verifica_disponibilita",
+          "result": {
+            "ok": false,
+            "data": null,
+            "error": "Prodotto non trovato."
+          }
+        },
+        {
+          "kind": "model_result",
+          "iteration": 2,
+          "usage": {
+            "prompt_tokens": 1360,
+            "completion_tokens": 61,
+            "total_tokens": 1421
+          }
+        },
+        {
+          "kind": "generation_finished",
+          "usage": {
+            "prompt_tokens": 2645,
+            "completion_tokens": 98,
+            "total_tokens": 2743
+          },
+          "status": "completed",
+          "stop_reason": "stop"
+        }
+      ]
+    }
+  ],
+  "browser": [
+    {
+      "scenario": "desktop",
+      "status": "passed",
+      "llm_used": true,
+      "usage": [
+        {
+          "prompt_tokens": 4310,
+          "completion_tokens": 250
+        },
+        {
+          "prompt_tokens": 3049,
+          "completion_tokens": 107
+        }
+      ],
+      "checks": [
+        "configurazione",
+        "proposta",
+        "refresh",
+        "conferma o rifiuto",
+        "risposta",
+        "debug",
+        "layout",
+        "JavaScript",
+        "Invio",
+        "Maiusc+Invio",
+        "composizione IME",
+        "esportazione log",
+        "conteggio token a pannello chiuso",
+        "esecuzioni precedenti",
+        "cancellazione persistente"
+      ],
+      "screenshots": false
+    },
+    {
+      "scenario": "mobile",
+      "status": "passed",
+      "llm_used": true,
+      "usage": [
+        {
+          "prompt_tokens": 2697,
+          "completion_tokens": 98
+        },
+        {
+          "prompt_tokens": 2713,
+          "completion_tokens": 91
+        }
+      ],
+      "checks": [
+        "configurazione",
+        "proposta",
+        "refresh",
+        "conferma o rifiuto",
+        "risposta",
+        "debug",
+        "layout",
+        "JavaScript",
+        "Invio",
+        "Maiusc+Invio",
+        "composizione IME",
+        "esportazione log",
+        "conteggio token a pannello chiuso",
+        "esecuzioni precedenti",
+        "cancellazione persistente"
+      ],
+      "screenshots": false
+    }
+  ],
+  "browser_test_notes": "Le attese del collaudo ora includono il refresh della cronologia e dei messaggi dopo il frame SSE finale. I primi tentativi del browser si sono fermati su letture premature dello stato UI; la prova finale è passata.",
+  "pdf_review": {
+    "pdf_file": "VENA_Project_Work_Pegaso_Luca_De_Leo.pdf",
+    "pdf_sha256": "097e005041612e18867c60ef4c9d93694acc2f9658d50acfb899a6662fdb5d1d",
+    "snippets": {
+      "verifica_disponibilita": "identico (AST)",
+      "ciclo_agentico": "identico (spazi normalizzati)"
+    },
+    "pdf_modified": false,
+    "pages": 17,
+    "snippet_page": 8,
+    "confirmation_description_pages": [
+      8,
+      9
+    ],
+    "conclusion": "I due snippet coincidono con i sorgenti. Il ciclo, gli schemi MCP, la conferma e la transazione descritti restano invariati. Le istruzioni al modello modificate non sono riportate come snippet nel PDF.",
+    "historical_tests": "I 56 test e gli undici scenari della relazione sono esplicitamente riferiti al collaudo del 15 novembre 2026: non sono stati sostituiti dai risultati del 12 dicembre."
+  },
+  "source_files_sha256": {
+    "apps/api/vena_pw/harness.py": "2acbcd9e9c3902148c8ba8d896b541bfbe21a0fcfdb87a709d21cdb689ff2109",
+    "apps/api/vena_pw/mcp_server.py": "ac94b9c54dd51ef045e3fab63ec3b946662515a3348fde59c1760258c04d3daa",
+    "apps/api/vena_pw/business.py": "1134d989ecad210ad34a34f7fca17d0a910aa03fdafab39a026d9d39d22e1b68",
+    "scripts/check_live.py": "18f087f955ca470143c6a75409225949b8da712b016682b1ce205e79a4699449",
+    "apps/web/tests/browser.mjs": "c3b803b77b750c5605336b4a3fa2c1e34324ed7efcb5d35a730dca0e0041aa54",
+    "tests/test_chat.py": "968aa890413a5535d524995faf84a729a9293408ae1d8e44d4da72883d2b6182"
+  },
+  "limits": [
+    "Una chiamata reale ha restituito solo Prop con finish_reason=stop e 2 token di output. Nessuna proposta né scrittura. Le due ripetizioni successive sono passate; la causa interna all’inferenza non è stata isolata.",
+    "Le istruzioni riducono l’ambiguità ma non garantiscono la scelta del tool per qualunque modello o formulazione. I controlli di conferma restano nel codice."
+  ],
+  "not_executed": [
+    "Aggiornamento del container normalmente in uso",
+    "Nuova build Docker",
+    "Installazione Windows nativa",
+    "Prove su Ollama e provider cloud"
+  ],
+  "reproduction": [
+    "pytest -q --disable-socket --allow-unix-socket",
+    "python scripts/check_live.py --scenario S14 (tre esecuzioni con il proprio endpoint configurato)",
+    "python scripts/smoke_browser.py (Chrome configurato tramite PW_CHROMIUM_PATH)"
+  ],
+  "identifier_note": "Gli identificativi script_scenario sono selettori di scripts/check_live.py, distinti dai numeri storici del PDF. La nuova regressione multiriga è S15 nel piano dei test ed è eseguita con il selettore S14 dello script."
+}

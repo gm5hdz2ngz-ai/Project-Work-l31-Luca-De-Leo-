@@ -116,6 +116,10 @@ I dettagli sono nel [piano dei test](docs/PIANO_TEST.csv) e nella [matrice dei r
 
 Il totale dei token è visibile accanto a «Dettagli dell’esecuzione», anche a pannello chiuso. Aprendo il debug si trovano i token di input e output dell'intera esecuzione, sommando le chiamate al modello anche quando il ciclo si ferma per una conferma. I consumi dei singoli passaggi restano nei log. Se il provider non comunica un contatore in tutti i passaggi, quel dato resta «non disponibile»: non viene stimato dal testo. Il totale nei log, quando input e output sono presenti, è la loro somma; i frame cumulativi dello stream non vengono sommati tra loro. Se una chiamata si interrompe senza risultato, il consumo complessivo rimane sconosciuto.
 
+Nel controllo aggiuntivo del 12 dicembre ho chiarito al modello che deve proporre la prenotazione prima del clic di conferma. Sono passati 75 test Python e il collaudo completo nel browser su desktop e mobile. La richiesta multiriga che aveva fatto emergere il problema è passata tre volte. Su dieci prove API, una ha ricevuto dall'inferenza soltanto «Prop» senza proporre il tool; le due ripetizioni successive sono passate. Ho conservato anche questo esito nei [risultati della verifica](docs/evidenze/collaudo_2026-12-12/risultati.json).
+
+Ho confrontato i due snippet a pagina 8 del PDF pronto per la consegna con i sorgenti: coincidono. La correzione riguarda le istruzioni al modello, mentre conferme, schemi MCP e transazioni restano quelli descritti nella relazione. I risultati del collaudo originale del 15 novembre restano distinti dalle prove successive.
+
 Per approfondire: [strumenti MCP](docs/TOOLS_MCP.md), [diagrammi](docs/diagrammi/README.md) e [componenti riutilizzati](docs/PROVENIENZA.txt).
 
 ## Proprietà intellettuale

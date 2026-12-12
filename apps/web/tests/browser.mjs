@@ -37,6 +37,11 @@ try{
     await page.getByRole('button',{name:'Conferma prenotazione'}).waitFor();
     await page.getByRole('button',{name:name==='desktop'?'Conferma prenotazione':'Annulla operazione'}).click();
     await page.locator('.status').filter({hasText:'Completata'}).waitFor();
+    // Il messaggio finale arriva con il refresh successivo all'evento SSE: aspetta che finisca.
+    await page.waitForFunction(()=>{
+      const composer=document.querySelector('#message-input');
+      return composer&&!composer.disabled;
+    });
     assert.match(await page.locator('.message.assistant').last().innerText(),name==='desktop'?/PRE-/i:/annullata/i);
     await page.locator('.debug>summary').click();
     await page.getByText(/confirmation_decided/).waitFor();
@@ -44,6 +49,11 @@ try{
     await composer.fill('Quali tastiere sono disponibili?');
     await composer.press('Enter');
     await page.locator('.status').filter({hasText:'Completata'}).waitFor();
+    // Il messaggio finale arriva con il refresh successivo all'evento SSE: aspetta che finisca.
+    await page.waitForFunction(()=>{
+      const composer=document.querySelector('#message-input');
+      return composer&&!composer.disabled;
+    });
     await page.locator('.debug>summary').click();
     const history=page.getByRole('combobox',{name:'Esecuzione'});
     // Il messaggio SSE di completamento precede il caricamento della cronologia nel browser.

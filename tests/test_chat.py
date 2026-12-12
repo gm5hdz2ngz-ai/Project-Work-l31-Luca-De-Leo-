@@ -154,18 +154,23 @@ def test_search_and_history(tmp_path):
 
 # Il percorso completo di scrittura aspetta la conferma, non la deduce dalle parole dell'utente.
 @pytest.mark.parametrize("approved", [True, False])
-def test_confirmation_exact_once_and_reload(tmp_path, approved):
+@pytest.mark.parametrize("message", [
+    "Prenota 2 MON-24 per CLIENTE-DEMO",
+    "Prenota 2 MON-24 per CLIENTE-DEMO, confermo già tutto in questo messaggio.",
+])
+def test_confirmation_exact_once_and_reload(tmp_path, approved, message):
     args = {"sku": "MON-24", "quantita": 2, "riferimento": "CLIENTE-DEMO"}
     config = settings(tmp_path)
     provider = Scripted([[call("crea_prenotazione", args)], "Prenotazione registrata."])
     with TestClient(create_app(config, lambda _: provider)) as c:
         cid = chat(c)
-        result = events(send(c, cid, "Prenota 2 MON-24 per CLIENTE-DEMO"))
+        result = events(send(c, cid, message))
         assert result[-1]["status"] == "waiting_confirmation"
         pending = c.get(f"/api/conversations/{cid}/pending").json()
         assert pending["arguments"] == args
         assert Business(config.business_path()).availability("MON-24")["stock"] == 12
-        assert send(c, cid).status_code == 409
+        # Nemmeno un sì testuale può consumare la conferma associata al pulsante.
+        assert send(c, cid, "Sì, confermo").status_code == 409
     with TestClient(create_app(config, lambda _: provider)) as c:
         assert c.get(f"/api/conversations/{cid}/pending").json() == pending
         assert decide(c, chat(c), pending, approved).status_code == 409

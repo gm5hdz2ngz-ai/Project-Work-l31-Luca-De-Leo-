@@ -49,6 +49,12 @@ def main():
             None,
         ),
         ("S12", "Cerco un monitor da 27 pollici.", "search_specific", None),
+        (
+            "S14",
+            "Prenota 1 unità MON-24.\nRiferimento sintetico PROVA-DESKTOP.",
+            "reserve",
+            True,
+        ),
     ]
     results = []
     for ident, prompt, kind, decision in cases:
@@ -67,7 +73,16 @@ def main():
                 )
                 proposal = client.get(f"/api/conversations/{cid}/pending").json()
                 if decision is not None:
-                    assert proposal is not None, "Conferma non richiesta"
+                    assert proposal is not None, "Scheda di conferma non proposta dal modello"
+                    # Verifica i dati della richiesta, non soltanto la presenza di un pulsante.
+                    expected = {
+                        "S03": {"sku": "MON-24", "quantita": 2, "riferimento": "CLIENTE-DEMO"},
+                        "S04": {"sku": "KB-IT", "quantita": 1, "riferimento": "TEST-RIFIUTO"},
+                        "S14": {"sku": "MON-24", "quantita": 1, "riferimento": "PROVA-DESKTOP"},
+                    }[ident]
+                    assert proposal["arguments"] == expected, "Proposta diversa dalla richiesta"
+                    with Business(config.business_path()).connect() as db:
+                        assert db.execute("SELECT COUNT(*) FROM reservations").fetchone()[0] == 0
                     assert Business(config.business_path()).availability(proposal["arguments"]["sku"])[
                         "stock"
                     ] in {12, 20}
@@ -111,8 +126,11 @@ def main():
                     ]
                 assert len(reservations) == (1 if kind == "reserve" else 0)
                 if kind == "reserve":
-                    assert reservations[0]["sku"] == "MON-24" and reservations[0]["quantity"] == 2
+                    assert reservations[0]["sku"] == expected["sku"]
+                    assert reservations[0]["quantity"] == expected["quantita"]
+                    assert reservations[0]["reference"] == expected["riferimento"]
                     code = reservations[0]["code"]
+                    assert code in chunks[-1].get("content", ""), "Risposta priva del codice registrato"
                     follow = events(
                         client.post(
                             "/api/chat/stream",
