@@ -57,6 +57,18 @@ Il modello deve supportare streaming e tool calling. Con un modello remoto non s
 
 Su Docker Engine Linux un servizio locale in ascolto solo su `127.0.0.1` può non essere raggiungibile dal container. In quel caso serve un endpoint accessibile dalla rete Docker, oppure puoi usare l'avvio senza Docker.
 
+### Configurazione provata con OpenRouter
+
+Ho verificato il progetto sia con la mia inferenza privata VENA, raggiunta da Windows tramite tunnel SSH sulla VPN Tailscale, sia con un provider esterno. Il 12 dicembre 2026 ho aggiunto una prova manuale con OpenRouter, indipendente dal mio server. Per questa seconda prova ho usato questi valori nel profilo **OpenRouter**:
+
+- Endpoint: `https://openrouter.ai/api/v1`
+- Modello: `openrouter/free`
+- Chiave API: la propria chiave OpenRouter, da inserire nell'app e non nel repository.
+
+Dopo **Salva configurazione** e **Verifica collegamento salvato**, l'app ha indicato «Modello disponibile». Ho poi provato in una nuova conversazione: «Prenota una unità MON-24 con riferimento PROVA-OPENROUTER», confermando il funzionamento della prova.
+
+Si tratta di una verifica manuale, distinta dai test automatici documentati sotto; non sono allegati log o screenshot di questa prova. Il solo controllo del catalogo non verifica il ciclo agentico. Con questo provider restano da documentare il conteggio dei token e il caso di conferma negata. Chi prova il progetto può usare questa configurazione con la propria chiave, nei limiti del servizio disponibili sul proprio account.
+
 ### Collegamento tramite Tailscale, se necessario
 
 Se il server ha un indirizzo Tailscale raggiungibile, puoi usarlo direttamente nell'endpoint. Se invece passi attraverso un altro computer della VPN, puoi aprire un tunnel SSH da PowerShell o dal terminale Linux:
@@ -110,7 +122,7 @@ Su Windows sostituisci `.venv/bin/python` con `.venv\Scripts\python.exe`. I test
 
 Per verificare soltanto il contatore nel browser con il modello configurato in `.env` o tramite variabili d’ambiente puoi eseguire `.venv/bin/python scripts/smoke_browser.py --tokens-only` (su Windows usa il percorso Python indicato sopra). Imposta `PW_CHROMIUM_PATH` al percorso del tuo Chrome o Chromium. La prova usa un database separato, richiede la build del frontend e invia richieste reali al modello: verifica input, output e totale su desktop e mobile confrontandoli con i log. Le evidenze locali vengono salvate in `.checks`, esclusa da Git.
 
-Il collaudo originale comprende l’avvio Linux, il container Linux e undici scenari: sette con un modello reale e quattro con un provider controllato. Ho provato anche l'avvio Docker su Windows con il collegamento remoto. Restano da completare l'installazione Windows senza Docker e le prove con Ollama e i provider cloud.
+Il collaudo originale comprende l’avvio Linux, il container Linux e undici scenari: sette con un modello reale e quattro con un provider controllato. Ho provato anche l'avvio Docker su Windows con il collegamento remoto. Restano da completare l'installazione Windows senza Docker e le prove con Ollama, Groq e gli altri provider cloud non verificati. La prova manuale con OpenRouter è descritta nella sezione dedicata sopra.
 
 I dettagli sono nel [piano dei test](docs/PIANO_TEST.csv) e nella [matrice dei requisiti](docs/TRACCIABILITA.csv). Le evidenze selezionate, con log e screenshot, sono raccolte nell’[indice del collaudo](docs/evidenze/collaudo_2026-11-15/indice.html). I restanti dati temporanei in `.checks` restano esclusi dalla consegna.
 
