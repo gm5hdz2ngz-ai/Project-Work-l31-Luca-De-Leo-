@@ -7,7 +7,7 @@ name = "vena-pegaso"
 version = "0.2.0"
 description = "V.E.N.A. — adattamento universitario, MCP, harness e sistema informativo aziendale"
 requires-python = ">=3.11"
-dependencies = ["fastapi==0.143.3", "uvicorn==0.54.0", "httpx==0.28.1", "sqlalchemy==2.0.54", "pydantic==2.14.3", "pydantic-settings==2.16.3", "mcp==1.30.0", "jsonschema==4.26.0"]
+dependencies = ["fastapi==0.143.3", "uvicorn==0.54.0", "httpx==0.28.1", "sqlalchemy==2.0.54", "pydantic==2.14.3", "pydantic-settings==2.16.3", "mcp==1.30.0", "jsonschema==4.26.0", "tzdata==2026.6"]
 
 [tool.setuptools.packages.find]
 where = ["apps/api"]

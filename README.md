@@ -108,6 +108,8 @@ Scrivi «Quali monitor sono disponibili?», poi «Prenota 2 unità MON-24 per CL
 
 Senza Docker i database SQLite si trovano in `.local`; con Docker sono nel volume `vena-data`. Le due installazioni conservano dati separati.
 
+Gli orari delle prenotazioni restano salvati in UTC. Prima di passarli al modello, l’app prepara anche la data e l’ora in `Europe/Rome`, con CET/CEST e offset esplicito, gestendo ora solare e legale. La conversione riguarda sia la creazione sia la consultazione, comprese le prenotazioni già esistenti: non richiede modifiche al database. Il debug continua a mostrare gli orari degli eventi nel fuso del browser. La dipendenza `tzdata`, dichiarata nel progetto, fornisce i dati dei fusi anche quando il sistema non li include.
+
 Puoi configurare tutto dalla pagina web oppure partire da `.env.example` per l'avvio normale e da `.env.docker.example` per Docker. Copia il file togliendo `.example` dal nome. Le impostazioni salvate dall'app hanno precedenza. Per cancellare una chiave già salvata usa la casella dedicata: lasciare il campo vuoto la conserva.
 
 Se la porta è occupata, nell'avvio normale aggiungi `--port 8020` al comando di avvio. Con Docker imposta `VENA_PW_HTTP_PORT=8020` in `.env.docker` e usa:
@@ -147,6 +149,8 @@ Nel controllo aggiuntivo del 12 dicembre ho chiarito al modello che deve proporr
 La correzione successiva alla prova OpenRouter separa i budget dei profili e prepara i prezzi in euro con calcoli interi prima di passarli al modello: 74900 centesimi diventano `749,00 €`. Il contratto MCP continua a restituire `price_cents`; il campo di presentazione `price_eur` riguarda solo la copia dei risultati nel contesto LLM. La conversione non dipende più dal calcolo del modello, ma la correttezza del testo generato va comunque verificata nelle prove con il provider scelto.
 
 Sono passati 101 test Python, 5 test JavaScript e la build. La configurazione è stata verificata nel browser desktop e mobile con risposte controllate. Con l’inferenza privata, il notebook è stato riportato a 749,00 € e il seguito «ok prenotalo» ha richiesto i dati mancanti senza scrivere. I [risultati della correzione dei profili](docs/evidenze/collaudo_2026-12-12/provider_profiles.json) distinguono queste prove dalla verifica OpenRouter con la nuova configurazione, ancora da eseguire.
+
+L’ulteriore [verifica degli orari](docs/evidenze/collaudo_2026-12-12/reservation_time.json) ha portato la suite a 116 test superati. Sono coperti i cambi dell’ora solare/legale, il passaggio di giorno e il funzionamento di `tzdata` senza database dei fusi del sistema. Con l’inferenza privata, una prenotazione delle 17:08:12 UTC è stata mostrata correttamente alle 18:08:12 CET. Nessun dato esistente è stato modificato.
 
 Ho confrontato i due snippet a pagina 8 del PDF pronto per la consegna con i sorgenti: coincidono. La correzione riguarda le istruzioni al modello, mentre conferme, schemi MCP e transazioni restano quelli descritti nella relazione. I risultati del collaudo originale del 15 novembre restano distinti dalle prove successive.
 

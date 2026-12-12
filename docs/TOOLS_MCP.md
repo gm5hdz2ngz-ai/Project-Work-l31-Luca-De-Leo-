@@ -13,7 +13,7 @@ Tutti i risultati hanno `ok: boolean`, `data` (dato tipizzato oppure null) ed `e
 
 La ricerca combina le parole di `query`: ciascuna deve comparire nel nome, nello SKU o nella categoria. Per esempio `monitor 27 pollici` trova `Monitor IPS 27 pollici`. I caratteri `%` e `_` sono trattati come testo, non come filtri SQL.
 
-Un prodotto contiene `sku`, `name`, `category` (stringhe), `price_cents` e `stock` (interi). Una prenotazione contiene `code`, `sku`, `reference`, `created_at` (stringhe) e `quantity` (intero). Gli schemi completi, inclusi `$defs` e tipi nullable, si ottengono da `tools/list`. Dopo la validazione del risultato MCP, l’harness aggiunge `price_eur` soltanto alla copia del prodotto inviata al modello: è una stringa calcolata esattamente da `price_cents`, senza modificare il risultato originale, lo schema MCP o il database.
+Un prodotto contiene `sku`, `name`, `category` (stringhe), `price_cents` e `stock` (interi). Una prenotazione contiene `code`, `sku`, `reference`, `created_at` (stringhe) e `quantity` (intero). `created_at` conserva il timestamp UTC originale. Solo nel contesto inviato al modello, dopo la validazione MCP, vengono aggiunti `created_at_utc` con offset esplicito e `created_at_local` formattato per `Europe/Rome`; il contratto pubblico del tool rimane invariato. Gli schemi completi, inclusi `$defs` e tipi nullable, si ottengono da `tools/list`. Dopo la validazione del risultato MCP, l’harness aggiunge `price_eur` soltanto alla copia del prodotto inviata al modello: è una stringa calcolata esattamente da `price_cents`, senza modificare il risultato originale, lo schema MCP o il database.
 
 Esempi di parametri:
 

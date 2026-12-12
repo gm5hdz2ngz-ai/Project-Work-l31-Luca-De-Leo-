@@ -1,0 +1,62 @@
+{
+  "date": "2026-12-12",
+  "scope": "Presentazione in Europe/Rome degli orari di prenotazione; UTC e contratti MCP invariati",
+  "tests": {
+    "python_passed": 116,
+    "failed": 0,
+    "seconds": 59.07,
+    "warning": "StarletteDeprecationWarning già presente nel client di test",
+    "timezone_cases": [
+      "inverno",
+      "estate",
+      "cambio anno",
+      "inizio ora legale",
+      "fine ora legale con ora ripetuta",
+      "ISO con Z",
+      "offset esplicito",
+      "timestamp non valido",
+      "tzdata senza database del sistema",
+      "creazione e consultazione MCP reali senza modificare il timestamp originale"
+    ]
+  },
+  "dependency": {
+    "tzdata": "2026.6",
+    "test_installation": "Cartella isolata .checks; nessun virtual environment modificato"
+  },
+  "live": {
+    "llm_used": true,
+    "provider": "vena",
+    "model": "qwen3_8_27b_awq_vision",
+    "seconds": 6.65,
+    "expected_time": "2026-12-12T18:08:12+01:00",
+    "stored_utc": "2026-12-12 17:08:12",
+    "terminal": {
+      "type": "done",
+      "generation_id": "31635a2c-6841-4510-92c4-a895396524c2",
+      "status": "completed",
+      "content": "Prenotazione **PRE-69A90157CAF9** trovata:\n\n- **Data e ora italiane:** 12/12/2026, 18:08:12 **CET** (Europe/Rome, UTC+01:00)\n- Prodotto: MON-24, quantità 1\n- Riferimento: TEST-ORARIO",
+      "finish_reason": "stop",
+      "usage": {
+        "prompt_tokens": 1648,
+        "completion_tokens": 90,
+        "total_tokens": 1738
+      }
+    },
+    "status": "passed"
+  },
+  "pdf": {
+    "modified": false,
+    "snippets_match": true,
+    "sha256": "097e005041612e18867c60ef4c9d93694acc2f9658d50acfb899a6662fdb5d1d"
+  },
+  "source_sha256": {
+    "apps/api/vena_pw/harness.py": "7a43d59020c4282df5c6040d145986ce7353268c861eef421139b52ff9c8f07d",
+    "tests/test_reservation_time.py": "3b9edf7bf564097c52d25a271352a83e24e6931c6e1b9657c7b68c1f9b9a8880",
+    "pyproject.toml": "2cb3f00717099ba67687032e07456dd39d0874eaab684845bd18a99e7e748a28",
+    "requirements.lock": "aa91311e9f3976685082fa5654cfc178a444ed743bc8f93ce43bd428ccadad9c"
+  },
+  "limits": [
+    "Prova reale eseguita con inferenza privata; resa del testo con OpenRouter da verificare dopo aggiornamento.",
+    "Fallback dei fusi testato senza dati di sistema su Linux; non è un collaudo nativo Windows."
+  ]
+}
