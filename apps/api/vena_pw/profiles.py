@@ -14,11 +14,14 @@ class Profiles:
         self.path = config.directory() / "profiles.json"
         self.items = config.profiles()
         self.default = config.default_profile
+        self.default_output_tokens = config.max_output_tokens
         if self.path.exists():
             saved = json.loads(self.path.read_text())
             for name, data in saved.get("profiles", {}).items():
                 if name in self.items:
-                    self.items[name] = Profile(**data)
+                    # Integra i nuovi preset solo quando i campi non esistono nel vecchio file.
+                    # Un valore esplicitamente salvato (anche null) mantiene la scelta dell'utente.
+                    self.items[name] = Profile(**(asdict(self.items[name]) | data))
             self.default = saved.get("default", self.default)
 
     # Restituisce stato e configurazione visibile; la chiave non lascia il backend.
@@ -32,7 +35,12 @@ class Profiles:
                 ready = False
             rows.append(
                 {k: v for k, v in asdict(profile).items() if k != "api_key"}
-                | {"id": profile.name, "configured": ready, "has_key": bool(profile.api_key)}
+                | {
+                    "id": profile.name,
+                    "configured": ready,
+                    "has_key": bool(profile.api_key),
+                    "effective_max_output_tokens": profile.output_limit(self.default_output_tokens),
+                }
             )
         return {"default": self.default, "profiles": rows}
 
@@ -47,6 +55,8 @@ class Profiles:
             values["model"].strip(),
             key,
             values.get("thinking", False),
+            values.get("max_output_tokens", old.max_output_tokens),
+            values.get("reasoning_effort", old.reasoning_effort),
         )
         item.validate()
         updated = dict(self.items)

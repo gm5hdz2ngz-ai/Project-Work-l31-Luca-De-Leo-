@@ -32,10 +32,19 @@ def wait_ready(url, process):
 # Usa un database nuovo e termina solo il processo creato dalla prova.
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("--tokens-only", action="store_true", help="Verifica i consumi senza prenotazioni.")
+    group = parser.add_mutually_exclusive_group()
+    group.add_argument("--tokens-only", action="store_true", help="Verifica i consumi senza prenotazioni.")
+    group.add_argument("--profiles-only", action="store_true", help="Verifica UI e profili senza inferenza.")
     args = parser.parse_args()
-    browser_script = "tests/token_usage.mjs" if args.tokens_only else "tests/browser.mjs"
-    port = 8017
+    browser_script = (
+        "tests/profiles.mjs"
+        if args.profiles_only
+        else "tests/token_usage.mjs"
+        if args.tokens_only
+        else "tests/browser.mjs"
+    )
+    # La prova delle impostazioni può coesistere con l'app già aperta per l'inserimento della chiave.
+    port = 8019 if args.profiles_only else 8017
     with socket.socket() as check:
         check.bind(("127.0.0.1", port))
     run = ROOT / ".checks" / ("browser-" + uuid.uuid4().hex[:8])

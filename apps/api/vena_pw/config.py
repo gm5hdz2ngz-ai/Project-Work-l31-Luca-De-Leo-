@@ -2,6 +2,7 @@
 
 from dataclasses import dataclass, field
 from pathlib import Path
+from typing import Literal
 from urllib.parse import urlsplit
 
 from pydantic import Field
@@ -19,9 +20,23 @@ class Profile:
     model: str = ""
     api_key: str = field(default="", repr=False)
     thinking: bool = False
+    max_output_tokens: int | None = None
+    reasoning_effort: str | None = None
+
+    # Un limite salvato riguarda soltanto questo profilo; il default storico resta configurabile.
+    def output_limit(self, default: int) -> int:
+        return self.max_output_tokens if self.max_output_tokens is not None else default
 
     # Blocca URL ambigui e cloud non cifrato prima di inviare qualsiasi richiesta.
     def validate(self):
+        if self.max_output_tokens is not None and (
+            type(self.max_output_tokens) is not int or not 1 <= self.max_output_tokens <= 8192
+        ):
+            raise ValueError("Il limite di output deve essere un intero tra 1 e 8192.")
+        if self.reasoning_effort not in {None, "low", "medium", "high"}:
+            raise ValueError("Livello di ragionamento non valido.")
+        if self.reasoning_effort is not None and self.name != "openrouter":
+            raise ValueError("Questa impostazione di ragionamento riguarda soltanto OpenRouter.")
         parsed = urlsplit(self.base_url)
         if (
             not self.model.strip()
@@ -66,6 +81,8 @@ class Settings(BaseSettings):
     groq_api_key: str = Field(default="", repr=False)
     openrouter_base_url: str = "https://openrouter.ai/api/v1"
     openrouter_model: str = "openrouter/free"
+    openrouter_max_output_tokens: int = Field(default=4096, ge=1, le=8192)
+    openrouter_reasoning_effort: Literal["low", "medium", "high"] | None = "low"
     openrouter_api_key: str = Field(default="", repr=False)
 
     # Rende l'avvio indipendente dalla directory corrente della shell.
@@ -89,6 +106,8 @@ class Settings(BaseSettings):
                 getattr(self, name + "_base_url").rstrip("/"),
                 getattr(self, name + "_model"),
                 getattr(self, name + "_api_key"),
+                max_output_tokens=self.openrouter_max_output_tokens if name == "openrouter" else None,
+                reasoning_effort=self.openrouter_reasoning_effort if name == "openrouter" else None,
             )
             for name, label in [
                 ("local", "Locale · Ollama / compatibile"),

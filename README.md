@@ -69,6 +69,18 @@ Dopo **Salva configurazione** e **Verifica collegamento salvato**, l'app ha indi
 
 Si tratta di una verifica manuale, distinta dai test automatici documentati sotto; non sono allegati log o screenshot di questa prova. Il solo controllo del catalogo non verifica il ciclo agentico. Con questo provider restano da documentare il conteggio dei token e il caso di conferma negata. Chi prova il progetto può usare questa configurazione con la propria chiave, nei limiti del servizio disponibili sul proprio account.
 
+### Budget di generazione e risposte incomplete
+
+In **Configura**, il campo **Token massimi per risposta del modello** vale soltanto per il profilo selezionato e per ogni chiamata del ciclo. Se lasciato vuoto usa `VENA_PW_MAX_OUTPUT_TOKENS`, inizialmente 1024 come nel collaudo descritto nella relazione. Non è il numero totale di token di una conversazione, né la quota gratuita residua.
+
+Il preset OpenRouter parte da **4096** token e **Ragionamento OpenRouter → Ridotto**, entrambi modificabili. Questi valori vengono aggiunti anche ai profili precedenti che non avevano i nuovi campi, conservando endpoint e chiave. Le scelte già salvate nei nuovi campi restano invariate. Le variabili opzionali sono `VENA_PW_OPENROUTER_MAX_OUTPUT_TOKENS` e `VENA_PW_OPENROUTER_REASONING_EFFORT`. È un adattamento successivo alla prova cloud: il limite generale iniziale di 1024 e il collaudo riportato nella relazione non vengono riscritti. Il supporto al livello di ragionamento dipende dal modello effettivamente scelto dal provider. Queste impostazioni non cambiano la mia inferenza privata, Ollama o gli altri profili. Un limite più alto consente consumi maggiori e non garantisce che ogni richiesta si concluda.
+
+Il debug distingue il limite di output dai filtri e dagli errori del provider. Nell’evento `model_result`, `provider_metadata` riporta il modello effettivo, l’identificativo della richiesta, il motivo nativo dell’arresto e il numero di token di ragionamento, quando comunicati dal provider. Il testo del ragionamento non viene registrato; i suoi token sono già compresi nell’output e non vengono aggiunti una seconda volta al totale.
+
+Un’interruzione non ripete automaticamente chiamate o scritture. Se una prenotazione era già stata confermata, controlla il suo `tool_result` e il codice restituito prima di fare un altro tentativo. Il budget della proposta viene conservato anche nella ripresa dopo conferma.
+
+Dopo un aggiornamento dei sorgenti, dalla stessa cartella del progetto esegui `docker compose up -d --build`: il volume esistente conserva configurazione e dati. Non usare `docker compose down -v`. Le nuove impostazioni si salvano dall’interfaccia, senza reinserire una chiave già presente.
+
 ### Collegamento tramite Tailscale, se necessario
 
 Se il server ha un indirizzo Tailscale raggiungibile, puoi usarlo direttamente nell'endpoint. Se invece passi attraverso un altro computer della VPN, puoi aprire un tunnel SSH da PowerShell o dal terminale Linux:
@@ -120,6 +132,8 @@ npm --prefix apps/web test
 
 Su Windows sostituisci `.venv/bin/python` con `.venv\Scripts\python.exe`. I test usano database temporanei. Per il collaudo Docker c'è `scripts/check_docker.py`; per le prove con il modello configurato c'è `scripts/check_live.py`, che invia richieste reali e può consumare la quota del provider.
 
+La prova `.venv/bin/python scripts/smoke_browser.py --profiles-only` controlla su desktop e mobile il salvataggio dei limiti separati e i messaggi di arresto, usando database temporanei e risposte LLM simulate, senza consumare quote cloud. Richiede la build del frontend e `PW_CHROMIUM_PATH`.
+
 Per verificare soltanto il contatore nel browser con il modello configurato in `.env` o tramite variabili d’ambiente puoi eseguire `.venv/bin/python scripts/smoke_browser.py --tokens-only` (su Windows usa il percorso Python indicato sopra). Imposta `PW_CHROMIUM_PATH` al percorso del tuo Chrome o Chromium. La prova usa un database separato, richiede la build del frontend e invia richieste reali al modello: verifica input, output e totale su desktop e mobile confrontandoli con i log. Le evidenze locali vengono salvate in `.checks`, esclusa da Git.
 
 Il collaudo originale comprende l’avvio Linux, il container Linux e undici scenari: sette con un modello reale e quattro con un provider controllato. Ho provato anche l'avvio Docker su Windows con il collegamento remoto. Restano da completare l'installazione Windows senza Docker e le prove con Ollama, Groq e gli altri provider cloud non verificati. La prova manuale con OpenRouter è descritta nella sezione dedicata sopra.
@@ -129,6 +143,10 @@ I dettagli sono nel [piano dei test](docs/PIANO_TEST.csv) e nella [matrice dei r
 Il totale dei token è visibile accanto a «Dettagli dell’esecuzione», anche a pannello chiuso. Aprendo il debug si trovano i token di input e output dell'intera esecuzione, sommando le chiamate al modello anche quando il ciclo si ferma per una conferma. I consumi dei singoli passaggi restano nei log. Se il provider non comunica un contatore in tutti i passaggi, quel dato resta «non disponibile»: non viene stimato dal testo. Il totale nei log, quando input e output sono presenti, è la loro somma; i frame cumulativi dello stream non vengono sommati tra loro. Se una chiamata si interrompe senza risultato, il consumo complessivo rimane sconosciuto.
 
 Nel controllo aggiuntivo del 12 dicembre ho chiarito al modello che deve proporre la prenotazione prima del clic di conferma. Sono passati 75 test Python e il collaudo completo nel browser su desktop e mobile. La richiesta multiriga che aveva fatto emergere il problema è passata tre volte. Su dieci prove API, una ha ricevuto dall'inferenza soltanto «Prop» senza proporre il tool; le due ripetizioni successive sono passate. Ho conservato anche questo esito nei [risultati della verifica](docs/evidenze/collaudo_2026-12-12/risultati.json).
+
+La correzione successiva alla prova OpenRouter separa i budget dei profili e prepara i prezzi in euro con calcoli interi prima di passarli al modello: 74900 centesimi diventano `749,00 €`. Il contratto MCP continua a restituire `price_cents`; il campo di presentazione `price_eur` riguarda solo la copia dei risultati nel contesto LLM. La conversione non dipende più dal calcolo del modello, ma la correttezza del testo generato va comunque verificata nelle prove con il provider scelto.
+
+Sono passati 101 test Python, 5 test JavaScript e la build. La configurazione è stata verificata nel browser desktop e mobile con risposte controllate. Con l’inferenza privata, il notebook è stato riportato a 749,00 € e il seguito «ok prenotalo» ha richiesto i dati mancanti senza scrivere. I [risultati della correzione dei profili](docs/evidenze/collaudo_2026-12-12/provider_profiles.json) distinguono queste prove dalla verifica OpenRouter con la nuova configurazione, ancora da eseguire.
 
 Ho confrontato i due snippet a pagina 8 del PDF pronto per la consegna con i sorgenti: coincidono. La correzione riguarda le istruzioni al modello, mentre conferme, schemi MCP e transazioni restano quelli descritti nella relazione. I risultati del collaudo originale del 15 novembre restano distinti dalle prove successive.
 

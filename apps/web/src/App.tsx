@@ -1,11 +1,12 @@
 import {useEffect, useRef, useState, type FormEvent, type KeyboardEvent} from 'react';
 import {ApiError, apiRequest} from './api/client';
 import {readEvents} from './api/sse';
+import {incompleteMessage} from './api/generation';
 import logo from './assets/vena-helmet.png';
 
 type Conversation = {id: string; title: string};
 type Message = {id: string; role: string; content: string; status: string; generation_id?: string};
-type Profile = {id:string; label:string; base_url:string; model:string; configured:boolean; has_key:boolean; thinking:boolean};
+type Profile = {id:string; label:string; base_url:string; model:string; configured:boolean; has_key:boolean; thinking:boolean; max_output_tokens:number|null; effective_max_output_tokens:number; reasoning_effort:string|null};
 type Configuration = {default:string; profiles:Profile[]};
 type EventRecord = {id:number; kind:string; payload:Record<string,unknown>};
 type Run = {id:string; created_at:string; status:string; prompt_tokens:number|null; completion_tokens:number|null};
@@ -39,6 +40,8 @@ export function App() {
   const [key,setKey]=useState('');
   const [clearKey,setClearKey]=useState(false);
   const [thinking,setThinking]=useState(false);
+  const [outputLimit,setOutputLimit]=useState('');
+  const [reasoningEffort,setReasoningEffort]=useState('');
   const [configStatus,setConfigStatus]=useState('');
   const [configBusy,setConfigBusy]=useState(false);
   const [deleting,setDeleting]=useState<string|null>(null);
@@ -67,6 +70,8 @@ export function App() {
   useEffect(()=>{
     setEndpoint(chosen?.base_url??'');setModel(chosen?.model??'');setKey('');setClearKey(false);
     setThinking(chosen?.thinking??false);
+    setOutputLimit(chosen?.max_output_tokens==null?'':String(chosen.max_output_tokens));
+    setReasoningEffort(chosen?.reasoning_effort??'');
   },[chosen]);
 
   // Scorre soltanto il contenitore dei messaggi, senza spostare l'intera pagina.
@@ -141,7 +146,7 @@ export function App() {
         if(data.type==='confirmation')setPending({...data,conversation_id:id} as unknown as Confirmation);
         if(data.type==='done'){
           setStatus(data.status==='waiting_confirmation'?'Conferma richiesta':data.status==='completed'?'Completata':'Risposta incompleta');
-          if(data.status==='incomplete')setError('Limite di generazione raggiunto: risposta incompleta.');
+          if(data.status==='incomplete')setError(incompleteMessage(data.finish_reason));
         }
         if(data.type==='error'){setStatus('Errore');setError(String(data.message));}
       });
@@ -184,7 +189,8 @@ export function App() {
     event.preventDefault();setConfigBusy(true);setConfigStatus('');
     try{
       const result=await apiRequest<Configuration>(`/profiles/${profile}`,{method:'PUT',headers:{'Content-Type':'application/json'},
-        body:JSON.stringify({base_url:endpoint,model,api_key:key,clear_key:clearKey,thinking,make_default:true})});
+        body:JSON.stringify({base_url:endpoint,model,api_key:key,clear_key:clearKey,thinking,make_default:true,
+          max_output_tokens:outputLimit===''?null:Number(outputLimit),reasoning_effort:profile==='openrouter'?(reasoningEffort||null):null})});
       setProfiles(result.profiles);setKey('');setConfigStatus('Configurazione salvata.');
     }catch(e){setConfigStatus(errorMessage(e));}finally{setConfigBusy(false);}
   }
@@ -217,6 +223,12 @@ export function App() {
         <form onSubmit={e=>void saveSettings(e)}>
           <label>Endpoint base (con /v1)<input aria-label="Endpoint base" value={endpoint} onChange={e=>setEndpoint(e.target.value)} required/></label>
           <label>Nome del modello<input aria-label="Nome del modello" value={model} onChange={e=>setModel(e.target.value)} required/></label>
+          <label>Token massimi per risposta del modello<input aria-label="Token massimi per risposta del modello" type="number" min="1" max="8192" step="1"
+            value={outputLimit} placeholder={String(chosen?.effective_max_output_tokens??1024)} onChange={e=>setOutputLimit(e.target.value)}/></label>
+          <p>Il limite vale per ogni chiamata del profilo selezionato. Lascia vuoto per usare il valore generale; gli altri profili non cambiano.</p>
+          {profile==='openrouter'&&<><label>Ragionamento OpenRouter<select aria-label="Ragionamento OpenRouter" value={reasoningEffort} onChange={e=>setReasoningEffort(e.target.value)}>
+            <option value="">Predefinito del modello</option><option value="low">Ridotto</option><option value="medium">Medio</option><option value="high">Esteso</option>
+          </select></label><p>Se il modello esaurisce l’output senza rispondere, prova 4096 token e ragionamento ridotto. Il supporto dipende dal modello scelto dal provider.</p></>}
           <label>Chiave API<input type="password" autoComplete="off" value={key} onChange={e=>setKey(e.target.value)} placeholder={chosen?.has_key?'Già salvata · lascia vuoto per conservarla':'Se richiesta dal provider'}/></label>
           {chosen?.has_key&&<label className="check"><input type="checkbox" checked={clearKey} onChange={e=>setClearKey(e.target.checked)}/>Rimuovi chiave salvata</label>}
           {['local','vena','tailscale'].includes(profile)&&<label className="check"><input type="checkbox" checked={thinking} onChange={e=>setThinking(e.target.checked)}/>Ragionamento esteso, se supportato</label>}

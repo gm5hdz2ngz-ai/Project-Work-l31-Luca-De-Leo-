@@ -5,6 +5,7 @@ import json
 from contextlib import asynccontextmanager
 from urllib.parse import urlsplit
 from uuid import UUID
+from typing import Literal
 
 import httpx
 from fastapi import FastAPI, HTTPException, Request, Response
@@ -47,6 +48,8 @@ class ProfileRequest(BaseModel):
     clear_key: bool = False
     make_default: bool = True
     thinking: bool = False
+    max_output_tokens: int | None = Field(default=None, ge=1, le=8192, strict=True)
+    reasoning_effort: Literal["low", "medium", "high"] | None = None
 
 
 # Mantiene il framing SSE della base VENA senza inserire HTML nel browser.
@@ -108,7 +111,12 @@ def create_app(settings=None, provider_factory=None, connector=connect):
         if name not in profiles.items:
             raise HTTPException(404, "Profilo sconosciuto.")
         try:
-            profiles.save(name, payload.model_dump())
+            values = payload.model_dump()
+            # I client precedenti mantengono le impostazioni aggiuntive omettendo i nuovi campi.
+            for optional in ("max_output_tokens", "reasoning_effort"):
+                if optional not in payload.model_fields_set:
+                    values.pop(optional)
+            profiles.save(name, values)
         except ValueError as exc:
             raise HTTPException(422, str(exc)) from None
         return profiles.public()
@@ -224,6 +232,8 @@ def create_app(settings=None, provider_factory=None, connector=connect):
                     if provider_factory
                     else CompatibleProvider(profile, app.state.client)
                 )
+                # La ripresa conserva il budget della proposta anche se il profilo cambia nel frattempo.
+                state.setdefault("max_output_tokens", profile.output_limit(config.max_output_tokens))
                 harness = Harness(config, store, provider, connector)
                 async with asyncio.timeout(config.timeout_seconds):
                     async for item in harness.run(run_id, state):
@@ -294,7 +304,7 @@ def create_app(settings=None, provider_factory=None, connector=connect):
                 "Cronologia oltre il limite configurato: apri una nuova conversazione. Nessun contenuto è stato tagliato.",
             )
         try:
-            run_id = store.start(cid, text, profile, context, config.max_output_tokens)
+            run_id = store.start(cid, text, profile, context, profile.output_limit(config.max_output_tokens))
         except KeyError:
             raise HTTPException(404, "Conversazione non trovata.") from None
         except BusyConversation as exc:

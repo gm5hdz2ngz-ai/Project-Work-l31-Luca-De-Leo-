@@ -1,0 +1,355 @@
+{
+  "date": "2026-12-12",
+  "scope": "Correzione successiva al collaudo di novembre: budget per profilo, diagnostica e presentazione monetaria",
+  "diagnosis": {
+    "source": "Esportazione locale fornita dall’autore; non pubblicata",
+    "finish_reason": "length",
+    "requested_max_tokens": 1024,
+    "prompt_tokens": 1587,
+    "completion_tokens": 1024,
+    "visible_content": "",
+    "write_tool_called": false,
+    "reasoning_tokens_in_original_log": null,
+    "actual_model_in_original_log": null
+  },
+  "configuration": {
+    "general_default": 1024,
+    "openrouter_default": 4096,
+    "openrouter_reasoning": "low",
+    "other_profiles_unchanged": true,
+    "existing_endpoint_and_key_preserved": true,
+    "explicit_saved_values_preserved": true,
+    "no_automatic_retry": true
+  },
+  "python_tests": {
+    "passed": 101,
+    "failed": 0,
+    "seconds": 53.98,
+    "warning": "StarletteDeprecationWarning già presente nel client di test",
+    "command": "python -m pytest -q -p no:cacheprovider --disable-socket --allow-unix-socket"
+  },
+  "frontend": {
+    "build": "passed",
+    "unit_tests_passed": 5,
+    "browser": [
+      {
+        "viewport": "desktop",
+        "status": "passed",
+        "llm_used": false,
+        "checks": [
+          "budget isolato",
+          "persistenza",
+          "chiave non esposta",
+          "reasoning solo OpenRouter",
+          "messaggi distinti",
+          "nessun overflow"
+        ]
+      },
+      {
+        "viewport": "mobile",
+        "status": "passed",
+        "llm_used": false,
+        "checks": [
+          "budget isolato",
+          "persistenza",
+          "chiave non esposta",
+          "reasoning solo OpenRouter",
+          "messaggi distinti",
+          "nessun overflow"
+        ]
+      }
+    ]
+  },
+  "private_inference": {
+    "llm_used": true,
+    "provider": "vena",
+    "cases": [
+      {
+        "prompt": "Cerco un notebook per ufficio: quanto costa?",
+        "seconds": 11.74,
+        "terminal": {
+          "type": "done",
+          "generation_id": "e7a0a112-2be1-4f40-94ae-342401ab3f39",
+          "status": "completed",
+          "content": "La ricerca con \"notebook ufficio\" non ha restituito risultati. Provo a cercare in modo più ampio per notebook.\n\n\n\nHo trovato un notebook adatto a uso ufficio:\n\n- **Notebook 14 pollici, 16 GB RAM, 512 GB SSD**\n- Prezzo: **749,00 €**\n- SKU: NB-14\n\nVuoi che verifichi la disponibilità aggiornata o che ti aiuti a prenotarlo?",
+          "finish_reason": "stop",
+          "usage": {
+            "prompt_tokens": 4332,
+            "completion_tokens": 159,
+            "total_tokens": 4491
+          }
+        },
+        "status": "passed"
+      },
+      {
+        "prompt": "ok prenotalo",
+        "seconds": 3.93,
+        "terminal": {
+          "type": "done",
+          "generation_id": "794de4e4-8786-4447-9649-c2410e5f3bc9",
+          "status": "completed",
+          "content": "Per prenotare mi serve una **quantità** e un **riferimento sintetico** (es. un nome cliente o codice ordine).\n\nQuanti esemplari di NB-14 vuoi prenotare e a quale riferimento?",
+          "finish_reason": "stop",
+          "usage": {
+            "prompt_tokens": 1467,
+            "completion_tokens": 49,
+            "total_tokens": 1516
+          }
+        },
+        "status": "passed"
+      }
+    ],
+    "model": "qwen3_8_27b_awq_vision",
+    "events": [
+      {
+        "id": 2,
+        "generation_id": "e7a0a112-2be1-4f40-94ae-342401ab3f39",
+        "kind": "mcp_connected",
+        "payload": {
+          "conversation_id": "4fb6bdaf-1bff-41e4-94d1-88baed7b5fde",
+          "iteration": 0,
+          "tools": [
+            "cerca_prodotti",
+            "verifica_disponibilita",
+            "crea_prenotazione",
+            "consulta_prenotazione"
+          ]
+        },
+        "created_at": "2026-12-12T16:40:55.044197+00:00"
+      },
+      {
+        "id": 4,
+        "generation_id": "e7a0a112-2be1-4f40-94ae-342401ab3f39",
+        "kind": "model_result",
+        "payload": {
+          "conversation_id": "4fb6bdaf-1bff-41e4-94d1-88baed7b5fde",
+          "iteration": 1,
+          "finish_reason": "tool_calls",
+          "usage": {
+            "prompt_tokens": 1351,
+            "completion_tokens": 30,
+            "total_tokens": 1381
+          },
+          "provider_metadata": {
+            "model": "qwen3_8_27b_awq_vision",
+            "request_id": "chatcmpl-abe8f9b901e067ed",
+            "reasoning_tokens": 0
+          }
+        },
+        "created_at": "2026-12-12T16:40:57.213199+00:00"
+      },
+      {
+        "id": 5,
+        "generation_id": "e7a0a112-2be1-4f40-94ae-342401ab3f39",
+        "kind": "tool_validated",
+        "payload": {
+          "conversation_id": "4fb6bdaf-1bff-41e4-94d1-88baed7b5fde",
+          "iteration": 1,
+          "tool": "cerca_prodotti",
+          "arguments": {
+            "query": "notebook ufficio"
+          },
+          "tool_call_id": "chatcmpl-tool-aaa56808e42faa34",
+          "initiator": "model"
+        },
+        "created_at": "2026-12-12T16:40:57.219601+00:00"
+      },
+      {
+        "id": 6,
+        "generation_id": "e7a0a112-2be1-4f40-94ae-342401ab3f39",
+        "kind": "tool_result",
+        "payload": {
+          "conversation_id": "4fb6bdaf-1bff-41e4-94d1-88baed7b5fde",
+          "iteration": 1,
+          "tool": "cerca_prodotti",
+          "result": {
+            "ok": true,
+            "data": [],
+            "error": null
+          },
+          "tool_call_id": "chatcmpl-tool-aaa56808e42faa34"
+        },
+        "created_at": "2026-12-12T16:40:57.256238+00:00"
+      },
+      {
+        "id": 8,
+        "generation_id": "e7a0a112-2be1-4f40-94ae-342401ab3f39",
+        "kind": "model_result",
+        "payload": {
+          "conversation_id": "4fb6bdaf-1bff-41e4-94d1-88baed7b5fde",
+          "iteration": 2,
+          "finish_reason": "tool_calls",
+          "usage": {
+            "prompt_tokens": 1412,
+            "completion_tokens": 56,
+            "total_tokens": 1468
+          },
+          "provider_metadata": {
+            "model": "qwen3_8_27b_awq_vision",
+            "request_id": "chatcmpl-abaf442674bc61c4",
+            "reasoning_tokens": 0
+          }
+        },
+        "created_at": "2026-12-12T16:41:01.063885+00:00"
+      },
+      {
+        "id": 9,
+        "generation_id": "e7a0a112-2be1-4f40-94ae-342401ab3f39",
+        "kind": "tool_validated",
+        "payload": {
+          "conversation_id": "4fb6bdaf-1bff-41e4-94d1-88baed7b5fde",
+          "iteration": 2,
+          "tool": "cerca_prodotti",
+          "arguments": {
+            "query": "notebook"
+          },
+          "tool_call_id": "chatcmpl-tool-9b82668048f95f2a",
+          "initiator": "model"
+        },
+        "created_at": "2026-12-12T16:41:01.070820+00:00"
+      },
+      {
+        "id": 10,
+        "generation_id": "e7a0a112-2be1-4f40-94ae-342401ab3f39",
+        "kind": "tool_result",
+        "payload": {
+          "conversation_id": "4fb6bdaf-1bff-41e4-94d1-88baed7b5fde",
+          "iteration": 2,
+          "tool": "cerca_prodotti",
+          "result": {
+            "ok": true,
+            "data": [
+              {
+                "sku": "NB-14",
+                "name": "Notebook 14 pollici 16 GB RAM 512 GB SSD",
+                "category": "Notebook",
+                "price_cents": 74900,
+                "stock": 4
+              }
+            ],
+            "error": null
+          },
+          "tool_call_id": "chatcmpl-tool-9b82668048f95f2a"
+        },
+        "created_at": "2026-12-12T16:41:01.106408+00:00"
+      },
+      {
+        "id": 12,
+        "generation_id": "e7a0a112-2be1-4f40-94ae-342401ab3f39",
+        "kind": "model_result",
+        "payload": {
+          "conversation_id": "4fb6bdaf-1bff-41e4-94d1-88baed7b5fde",
+          "iteration": 3,
+          "finish_reason": "stop",
+          "usage": {
+            "prompt_tokens": 1569,
+            "completion_tokens": 73,
+            "total_tokens": 1642
+          },
+          "provider_metadata": {
+            "model": "qwen3_8_27b_awq_vision",
+            "request_id": "chatcmpl-bcad83542033e1d7",
+            "reasoning_tokens": 0
+          }
+        },
+        "created_at": "2026-12-12T16:41:05.926373+00:00"
+      },
+      {
+        "id": 13,
+        "generation_id": "e7a0a112-2be1-4f40-94ae-342401ab3f39",
+        "kind": "generation_finished",
+        "payload": {
+          "conversation_id": "4fb6bdaf-1bff-41e4-94d1-88baed7b5fde",
+          "status": "completed",
+          "stop_reason": "stop",
+          "content": "La ricerca con \"notebook ufficio\" non ha restituito risultati. Provo a cercare in modo più ampio per notebook.\n\n\n\nHo trovato un notebook adatto a uso ufficio:\n\n- **Notebook 14 pollici, 16 GB RAM, 512 GB SSD**\n- Prezzo: **749,00 €**\n- SKU: NB-14\n\nVuoi che verifichi la disponibilità aggiornata o che ti aiuti a prenotarlo?",
+          "usage": {
+            "prompt_tokens": 4332,
+            "completion_tokens": 159,
+            "total_tokens": 4491
+          }
+        },
+        "created_at": "2026-12-12T16:41:05.944122+00:00"
+      },
+      {
+        "id": 15,
+        "generation_id": "794de4e4-8786-4447-9649-c2410e5f3bc9",
+        "kind": "mcp_connected",
+        "payload": {
+          "conversation_id": "4fb6bdaf-1bff-41e4-94d1-88baed7b5fde",
+          "iteration": 0,
+          "tools": [
+            "cerca_prodotti",
+            "verifica_disponibilita",
+            "crea_prenotazione",
+            "consulta_prenotazione"
+          ]
+        },
+        "created_at": "2026-12-12T16:41:06.680693+00:00"
+      },
+      {
+        "id": 17,
+        "generation_id": "794de4e4-8786-4447-9649-c2410e5f3bc9",
+        "kind": "model_result",
+        "payload": {
+          "conversation_id": "4fb6bdaf-1bff-41e4-94d1-88baed7b5fde",
+          "iteration": 1,
+          "finish_reason": "stop",
+          "usage": {
+            "prompt_tokens": 1467,
+            "completion_tokens": 49,
+            "total_tokens": 1516
+          },
+          "provider_metadata": {
+            "model": "qwen3_8_27b_awq_vision",
+            "request_id": "chatcmpl-bd9453a0a7353aeb",
+            "reasoning_tokens": 0
+          }
+        },
+        "created_at": "2026-12-12T16:41:09.866865+00:00"
+      },
+      {
+        "id": 18,
+        "generation_id": "794de4e4-8786-4447-9649-c2410e5f3bc9",
+        "kind": "generation_finished",
+        "payload": {
+          "conversation_id": "4fb6bdaf-1bff-41e4-94d1-88baed7b5fde",
+          "status": "completed",
+          "stop_reason": "stop",
+          "content": "Per prenotare mi serve una **quantità** e un **riferimento sintetico** (es. un nome cliente o codice ordine).\n\nQuanti esemplari di NB-14 vuoi prenotare e a quale riferimento?",
+          "usage": {
+            "prompt_tokens": 1467,
+            "completion_tokens": 49,
+            "total_tokens": 1516
+          }
+        },
+        "created_at": "2026-12-12T16:41:09.876979+00:00"
+      }
+    ],
+    "status": "passed"
+  },
+  "pdf": {
+    "sha256": "097e005041612e18867c60ef4c9d93694acc2f9658d50acfb899a6662fdb5d1d",
+    "modified": false,
+    "tool_snippet_matches": true,
+    "harness_snippet_matches": true,
+    "public_mcp_contracts_unchanged": true,
+    "original_default_output_tokens": 1024
+  },
+  "limits": [
+    "La patch non è ancora stata collaudata con una chiave reale OpenRouter.",
+    "4096 token e ragionamento ridotto non garantiscono la conclusione di ogni richiesta.",
+    "La presentazione in euro è calcolata esattamente; il testo libero del modello può comunque contenere errori.",
+    "Non eseguito un aggiornamento del container Windows da questa VM."
+  ],
+  "source_sha256": {
+    "apps/api/vena_pw/config.py": "9ed61c76664120a79c86c70f67f678ca440e0e061ff366b929ca7e6dff8a3ed4",
+    "apps/api/vena_pw/harness.py": "588c9e8dba35ac6a8d86aee77f3e41b95411ad6b98fad2f72e9324d85ac876c5",
+    "apps/api/vena_pw/main.py": "aa5eb3104e36c640a081e9a78501f6291a84aa1ec695a3580c55ff38b05db235",
+    "apps/api/vena_pw/profiles.py": "abd23b9cd6668b18eafc02b6e0e7068a6232d053c7686cf2ed5d5538bea685db",
+    "apps/api/vena_pw/providers.py": "8ea9308702a2b776674813ead9644b17ac1e2de10b59fe512256817200a257df",
+    "apps/web/src/App.tsx": "dfd48d1394c32ed8b55e31d79d25092f6b9418540ec303efc5953f4fa2fef6aa",
+    "apps/web/src/api/generation.ts": "676ec2141e22126c88310be2a1d9cf7ab09d6749106f702975db0a17ce3ac512",
+    "tests/test_provider_profiles.py": "f1c766397ce73bfbe7256618cda33d22341d3277a2a20e5980065e742658f108"
+  }
+}

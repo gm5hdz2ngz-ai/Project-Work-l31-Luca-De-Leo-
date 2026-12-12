@@ -3,6 +3,7 @@ Il contratto interno separa token e risultato terminale. Nessun fallback invia d
 """
 
 import json
+import re
 from collections.abc import AsyncIterator
 from typing import Protocol
 
@@ -49,7 +50,11 @@ class CompatibleProvider:
             body.update(tools=tools, tool_choice="auto")
         if self.profile.name in {"local", "vena", "tailscale"}:
             body["chat_template_kwargs"] = {"enable_thinking": self.profile.thinking}
+        # I parametri proprietari sono inviati solo all'adattatore del profilo selezionato.
+        if self.profile.name == "openrouter" and self.profile.reasoning_effort is not None:
+            body["reasoning"] = {"effort": self.profile.reasoning_effort}
         usage, finish_reason, ended = None, None, False
+        metadata = {}
         calls = {}
         total_bytes = 0
         try:
@@ -57,8 +62,16 @@ class CompatibleProvider:
                 "POST", self.profile.base_url + "/chat/completions", json=body, headers=headers
             ) as response:
                 if response.status_code >= 400:
+                    messages = {
+                        401: "Autenticazione rifiutata dal provider (HTTP 401). Controllare la chiave API.",
+                        402: "Il provider richiede credito disponibile (HTTP 402).",
+                        429: "Limite di richieste o token del provider raggiunto (HTTP 429). Riprovare più tardi.",
+                    }
                     raise ProviderError(
-                        "http_error", f"Il modello ha restituito HTTP {response.status_code}."
+                        "http_error",
+                        messages.get(
+                            response.status_code, f"Il modello ha restituito HTTP {response.status_code}."
+                        ),
                     )
                 async for line in response.aiter_lines():
                     if not line.startswith("data:"):
@@ -81,6 +94,18 @@ class CompatibleProvider:
                         )
                     # I frame sono fotografie cumulative della singola chiamata, non incrementi.
                     # Un frame vuoto finale non cancella consumi validi già ricevuti.
+                    # Conserva solo metadati tecnici: mai il testo del ragionamento o risposte grezze.
+                    for source, target in (("model", "model"), ("id", "request_id")):
+                        value = event.get(source)
+                        if isinstance(value, str) and re.fullmatch(r"[A-Za-z0-9._:/-]{1,256}", value):
+                            metadata[target] = value
+                    raw_usage = event.get("usage")
+                    details = (
+                        raw_usage.get("completion_tokens_details") if isinstance(raw_usage, dict) else None
+                    )
+                    reasoning = details.get("reasoning_tokens") if isinstance(details, dict) else None
+                    if type(reasoning) is int and reasoning >= 0:
+                        metadata["reasoning_tokens"] = reasoning
                     measured = normalize_usage(event.get("usage"))
                     if measured is not None:
                         usage = measured
@@ -90,6 +115,9 @@ class CompatibleProvider:
                     if not isinstance(choices, list) or not isinstance(choices[0], dict):
                         raise ProviderError("invalid_stream", "Formato delle scelte del modello non valido.")
                     choice = choices[0]
+                    native = choice.get("native_finish_reason")
+                    if isinstance(native, str) and re.fullmatch(r"[A-Za-z0-9_.-]{1,80}", native):
+                        metadata["native_finish_reason"] = native
                     delta = choice.get("delta") or {}
                     if not isinstance(delta, dict):
                         raise ProviderError("invalid_stream", "Formato del messaggio del modello non valido.")
@@ -134,5 +162,6 @@ class CompatibleProvider:
             "type": "result",
             "finish_reason": finish_reason,
             "usage": usage,
+            "provider_metadata": metadata,
             "tool_calls": [calls[k] for k in sorted(calls)],
         }
